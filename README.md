@@ -1,6 +1,6 @@
 # Bản tin kinh tế – bantinkinhte.pages.dev
 
-Web công khai hiển thị bản tin kinh tế sáng/tối: đèn tín hiệu (vàng, bạc, Bitcoin, VN-Index, Mỹ & Nvidia, USD/VND), kịch bản, mã theo dõi, giá 30 ngày, lịch sự kiện, 5 câu ôn và sổ chấm dự báo công khai.
+Web công khai hiển thị bản tin kinh tế sáng/trưa/tối: bảng giá nhanh có ghim, dải giá chạy, nhiệt kế tâm lý, đếm ngược sự kiện lớn, đèn tín hiệu (vàng, bạc, Bitcoin, VN-Index, Mỹ & Nvidia, USD/VND), kịch bản, biểu đồ giá tương tác (so sánh nhiều tài sản), cổ phiếu trụ, công cụ tính (chênh lệch vàng SJC, "nếu tôi đã đầu tư", đổi USD/VND), lịch sự kiện thêm được vào lịch điện thoại, 5 câu ôn, sổ chấm dự báo công khai, lưu trữ có tìm kiếm và từ điển cho người mới. Có giao diện sáng/tối.
 
 ## Cách hoạt động
 
