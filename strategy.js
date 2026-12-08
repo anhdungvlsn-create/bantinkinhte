@@ -143,7 +143,7 @@
       card('Thắng tiết kiệm mà ít sụt nhất', safe ? safe.st.name : 'Không có', '', safe ? 'Sụt giảm lớn nhất chỉ ' + fmtPct(safe.mdd, 1) + ', lời ' + fmtPct(safe.ret, 1) : 'Trong kỳ này không phương pháp nào thắng gửi tiết kiệm.'),
     );
     $('bt-body').replaceChildren(...sorted.map((x, i) => {
-      const tr = mk('tr', x.st.id === 'sav' ? 'sav' : ''); const nm = mk('td', 'ma'); const sw = mk('i', 'sw'); sw.style.background = x.col; nm.append(sw, document.createTextNode((i === 0 ? '🏆 ' : '') + x.st.name));
+      const tr = mk('tr', x.st.id === 'sav' ? 'sav' : ''); const nm = mk('td', 'ma'); const sw = mk('i', 'sw'); sw.style.background = x.col; nm.append(sw, document.createTextNode((i === 0 ? '' : '') + x.st.name));
       tr.append(nm, mk('td', 'num', fmtTr(x.fin)), mk('td', 'num ' + updown(x.ret), (x.fin >= C ? '+' : '') + fmtTr(x.fin - C) + ' (' + fmtPct(x.ret, 1) + ')'), mk('td', 'num ' + updown(x.cagr), x.cagr === null ? '—' : fmtPct(x.cagr, 1)),
         mk('td', 'num down', fmtPct(x.mdd, 1)), mk('td', 'num', String(x.trades)), mk('td', 'num', d3.format('.0%')(x.inPct)));
       return tr;

@@ -1,6 +1,6 @@
 # Bản tin kinh tế – bantinkinhte.pages.dev
 
-Web dạng app tài chính (nền tối mặc định, có nền sáng), 5 trang:
+Web tối giản (nền sáng mặc định, có nền tối), 5 trang:
 
 - **Hôm nay**: bản tin 1 phút, nhiệt kế tâm lý, đếm ngược sự kiện lớn, đèn theo 4 nhóm tài sản (Cổ phiếu VN, Tiền gửi & USD, Vàng, Crypto & CK Mỹ) kết hợp nhận định bản tin với xu hướng giá thật, danh sách "việc cần để ý hôm nay" tự tạo, sự kiện sắp diễn ra, điểm nhấn thị trường.
 - **Thị trường**: 8 mục con (Toàn cảnh, Việt Nam, Chứng khoán thế giới, Hàng hóa, Tiền tệ & lãi suất, Crypto, Năm nay, Công cụ). Hơn 100 thị trường thế giới (chỉ số, hàng hóa, tiền tệ, lợi suất, crypto, cổ phiếu lớn) và toàn bộ cổ phiếu 3 sàn VN (bản đồ nhiệt theo ngành, xếp hạng, khối ngoại, tìm mã). Bấm vào tài sản bất kỳ để mở hồ sơ: biểu đồ có MA50/MA200, chỉ báo kỹ thuật, tính mùa vụ, tương quan, giới thiệu. Ngoài ra: bảng giá trực tiếp (cập nhật mỗi phút), biểu đồ lịch sử 5 năm và so sánh %, thống kê năm nay (lời/lỗ, sụt giảm lớn nhất, biến động, lời/lỗ từng tháng, có quy ra VND), độ rộng và khối ngoại sàn HOSE, vàng SJC/nhẫn và chênh với thế giới, rổ VN30 trực tiếp, lãi suất tiết kiệm các ngân hàng, công cụ tính.

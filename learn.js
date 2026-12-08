@@ -84,7 +84,7 @@
     c.append(mk('div', 'label', tags.length ? 'Liên quan tin hôm nay: ' + tags.join(', ') : 'Kiến thức nền'), mk('h3', 'lesson-t', l.t), ...l.b.map((p) => mk('p', '', p)));
     let ex = null; try { ex = l.ex(); } catch (e) { ex = null; }
     if (ex) { const e = mk('div', 'lesson-ex'); e.append(mk('b', '', 'Ví dụ thật hôm nay: '), document.createTextNode(ex)); c.appendChild(e); }
-    c.appendChild(mk('div', 'lesson-n', '💡 ' + l.n));
+    c.appendChild(mk('div', 'lesson-n', '' + l.n));
     const bar = mk('div', 'lesson-bar');
     const done = mk('button', 'btn' + (learned.includes(l.id) ? ' on' : ''), learned.includes(l.id) ? '✓ Đã hiểu' : 'Đánh dấu đã hiểu'); done.type = 'button';
     done.onclick = () => { const a = store.get('learned', []); if (!a.includes(l.id)) a.push(l.id); store.set('learned', a); renderLesson(); };
@@ -212,7 +212,7 @@
     const draw = () => {
       const done = Object.keys(picked).length; const right = qs.filter((q, i) => picked[i] === q.a).length;
       $('q-prog').style.width = (done / qs.length * 100) + '%';
-      $('q-score').textContent = done === qs.length ? `🎯 ${right}/${qs.length} câu đúng` : `Đã làm ${done}/${qs.length} · đúng ${right}`;
+      $('q-score').textContent = done === qs.length ? `${right}/${qs.length} câu đúng` : `Đã làm ${done}/${qs.length} · đúng ${right}`;
       el.replaceChildren(...qs.map((q, i) => {
         const c = mk('div', 'card'); c.appendChild(mk('div', 'q-text', (i + 1) + '. ' + q.q));
         const opts = mk('div', 'q-opts');
@@ -223,7 +223,7 @@
           opts.appendChild(b);
         });
         c.appendChild(opts);
-        if (picked[i] !== undefined) c.appendChild(mk('div', 'q-exp', (picked[i] === q.a ? '✅ Đúng. ' : '❌ Chưa đúng. ') + (q.e || '')));
+        if (picked[i] !== undefined) c.appendChild(mk('div', 'q-exp', (picked[i] === q.a ? 'Đúng. ' : 'Chưa đúng. ') + (q.e || '')));
         return c;
       }));
     };

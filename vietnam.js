@@ -107,7 +107,7 @@
 
   // ---------- bảng xếp hạng ----------
   let tK = 'up', tS = 'all';
-  const TOPS = [['up', '🚀 Tăng mạnh'], ['down', '🔻 Giảm mạnh'], ['gt', '💰 Giao dịch nhiều'], ['nnm', '🌏 Ngoại mua'], ['nnb', '🌏 Ngoại bán']];
+  const TOPS = [['up', 'Tăng mạnh'], ['down', 'Giảm mạnh'], ['gt', 'Giao dịch nhiều'], ['nnm', 'Ngoại mua'], ['nnb', 'Ngoại bán']];
   function renderTop() {
     chips($('vn-top-k'), TOPS, tK, (v) => { tK = v; renderTop(); });
     chips($('vn-top-san'), [['all', 'Cả 3 sàn'], ...SAN.map((n, i) => [i, n])], tS, (v) => { tS = v; renderTop(); });

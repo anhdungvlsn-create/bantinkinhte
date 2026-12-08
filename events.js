@@ -3,9 +3,9 @@
 (() => {
   const { $, mk, empty, chips, dt, fmtHM, fmtD, fmtDM, fmtPct, vnParts, THU, THU_NGAN, until, toast, S, today, DAY } = BT;
 
-  const QG = { USD: ['🗽', 'Mỹ', 'Fed'], EUR: ['🏰', 'châu Âu', 'ECB (châu Âu)'], JPY: ['🇯🇵', 'Nhật', 'BOJ (Nhật)'], GBP: ['🇬🇧', 'Anh', 'BOE (Anh)'],
-    AUD: ['🇦🇺', 'Úc', 'RBA (Úc)'], NZD: ['🇳🇿', 'New Zealand', 'RBNZ (New Zealand)'], CAD: ['🇨🇦', 'Canada', 'BOC (Canada)'], CHF: ['🇨🇭', 'Thụy Sĩ', 'SNB (Thụy Sĩ)'],
-    CNY: ['🇨🇳', 'Trung Quốc', 'PBOC (Trung Quốc)'], ALL: ['🌐', 'toàn cầu', ''] };
+  const QG = { USD: ['', 'Mỹ', 'Fed'], EUR: ['', 'châu Âu', 'ECB (châu Âu)'], JPY: ['', 'Nhật', 'BOJ (Nhật)'], GBP: ['', 'Anh', 'BOE (Anh)'],
+    AUD: ['', 'Úc', 'RBA (Úc)'], NZD: ['', 'New Zealand', 'RBNZ (New Zealand)'], CAD: ['', 'Canada', 'BOC (Canada)'], CHF: ['', 'Thụy Sĩ', 'SNB (Thụy Sĩ)'],
+    CNY: ['', 'Trung Quốc', 'PBOC (Trung Quốc)'], ALL: ['', 'toàn cầu', ''] };
   const WHY_QG = { USD: 'Dữ liệu Mỹ ảnh hưởng tới kỳ vọng lãi suất Fed, đồng USD và tỷ giá VND.', CNY: 'Trung Quốc là đối tác thương mại lớn nhất của Việt Nam.', EUR: 'Ảnh hưởng tới đồng EUR và xuất khẩu của Việt Nam sang EU.', JPY: 'Ảnh hưởng tới đồng yên và dòng vốn Nhật.' };
   const FED_WHY = 'Fed giảm lãi suất thường làm USD yếu đi, tỷ giá VND dễ thở, vàng và cổ phiếu được hỗ trợ. Giữ hoặc tăng thì ngược lại.';
   const CPI_WHY = 'Lạm phát cao hơn dự báo làm Fed khó giảm lãi suất: USD tăng, vàng và cổ phiếu thường giảm. Thấp hơn dự báo thì ngược lại.';
@@ -51,7 +51,7 @@
   ];
   const KY = [[/ m\/m$/, ' so với tháng trước'], [/ y\/y$/, ' so với cùng kỳ'], [/ q\/q$/, ' so với quý trước']];
   function translate(x) {
-    const q = QG[x.qg] || ['🌐', x.qg, x.qg];
+    const q = QG[x.qg] || ['', x.qg, x.qg];
     for (const [re, name, why, rank] of RULES) {
       const m = x.ten.match(re); if (!m) continue;
       const ky = (KY.find(([r]) => r.test(x.ten)) || [, ''])[1];
@@ -69,7 +69,7 @@
       const tr = translate(x); const key = x.qg + x.t;
       const line = (x.dubao || x.truoc) ? [tr.ten + tr.ky, x.dubao, x.truoc] : null;
       const cur = m.get(key);
-      if (!cur) m.set(key, { id: 'tg' + key, d: new Date(x.t), nguon: 'tg', qg: x.qg, co: (QG[x.qg] || ['🌐'])[0], ten: tr.ten, vi_sao: tr.why, rank: tr.rank, so: line ? [line] : [] });
+      if (!cur) m.set(key, { id: 'tg' + key, d: new Date(x.t), nguon: 'tg', qg: x.qg, co: (QG[x.qg] || [''])[0], ten: tr.ten, vi_sao: tr.why, rank: tr.rank, so: line ? [line] : [] });
       else { if (line) cur.so.push(line); if (tr.rank > cur.rank) Object.assign(cur, { ten: tr.ten, vi_sao: tr.why, rank: tr.rank }); }
     });
     return [...m.values()].map((e) => ({ ...e, lon: e.rank >= 8 }));
@@ -87,27 +87,27 @@
       if (wd === 4) {
         let why = 'Liên Bộ Công Thương – Tài chính điều chỉnh giá bán lẻ xăng dầu theo giá thế giới bình quân kỳ trước, áp dụng từ 15 giờ.';
         if (firstThu && typeof rb === 'number') why += ` Giá xăng thế giới (RBOB) 7 ngày qua ${fmtPct(rb, 1)}, kỳ này ${Math.abs(rb) < 0.015 ? 'nhiều khả năng ít thay đổi' : 'nghiêng về ' + (rb > 0 ? 'tăng' : 'giảm')}.`;
-        out.push({ id: 'xd' + x, d: vnTime(y, mo, d, 15, 0), nguon: 'vn', co: '⛽', ten: 'Điều chỉnh giá xăng dầu', vi_sao: why, lon: firstThu && typeof rb === 'number' && Math.abs(rb) >= 0.04 });
+        out.push({ id: 'xd' + x, d: vnTime(y, mo, d, 15, 0), nguon: 'vn', co: '', ten: 'Điều chỉnh giá xăng dầu', vi_sao: why, lon: firstThu && typeof rb === 'number' && Math.abs(rb) >= 0.04 });
         firstThu = false;
-        if (d === nthWeekday(y, mo, 4, 3)) out.push({ id: 'ps' + x, d: vnTime(y, mo, d, 14, 45), nguon: 'vn', co: '📉', ten: 'Đáo hạn hợp đồng tương lai VN30', vi_sao: 'Phiên đáo hạn phái sinh hay biến động mạnh ở đợt khớp lệnh cuối ngày (ATC) vì các vị thế được tất toán theo giá VN30.', lon: false });
+        if (d === nthWeekday(y, mo, 4, 3)) out.push({ id: 'ps' + x, d: vnTime(y, mo, d, 14, 45), nguon: 'vn', co: '', ten: 'Đáo hạn hợp đồng tương lai VN30', vi_sao: 'Phiên đáo hạn phái sinh hay biến động mạnh ở đợt khớp lệnh cuối ngày (ATC) vì các vị thế được tất toán theo giá VN30.', lon: false });
       }
-      if (wd === 5 && [2, 5, 8, 11].includes(mo) && d === nthWeekday(y, mo, 5, 3)) out.push({ id: 'etf' + x, d: vnTime(y, mo, d, 14, 45), nguon: 'vn', co: '🧺', ten: 'Quỹ ETF ngoại cơ cấu danh mục (VanEck VNM, FTSE Vietnam)', vi_sao: 'Các quỹ mua bán lượng lớn cổ phiếu ở phiên ATC theo danh mục mới, có thể làm một số mã biến động đột biến.', lon: true });
+      if (wd === 5 && [2, 5, 8, 11].includes(mo) && d === nthWeekday(y, mo, 5, 3)) out.push({ id: 'etf' + x, d: vnTime(y, mo, d, 14, 45), nguon: 'vn', co: '', ten: 'Quỹ ETF ngoại cơ cấu danh mục (VanEck VNM, FTSE Vietnam)', vi_sao: 'Các quỹ mua bán lượng lớn cổ phiếu ở phiên ATC theo danh mục mới, có thể làm một số mã biến động đột biến.', lon: true });
       if (d === 6) {
         const q = [0, 3, 6, 9].includes(mo);
-        out.push({ id: 'gso' + x, d: vnTime(y, mo, d, 10, 0), nguon: 'vn', co: '📊', ten: 'Cục Thống kê công bố số liệu kinh tế tháng ' + (mo === 0 ? 12 : mo) + (q ? ' và GDP quý ' + (mo === 0 ? 4 : mo / 3) : ''), vi_sao: 'Lạm phát (CPI), sản xuất công nghiệp, bán lẻ, xuất nhập khẩu, vốn FDI của Việt Nam' + (q ? ', cùng tăng trưởng GDP quý vừa qua.' : '.') + ' Ngày công bố có thể lệch 1–2 ngày.', lon: q });
+        out.push({ id: 'gso' + x, d: vnTime(y, mo, d, 10, 0), nguon: 'vn', co: '', ten: 'Cục Thống kê công bố số liệu kinh tế tháng ' + (mo === 0 ? 12 : mo) + (q ? ' và GDP quý ' + (mo === 0 ? 4 : mo / 3) : ''), vi_sao: 'Lạm phát (CPI), sản xuất công nghiệp, bán lẻ, xuất nhập khẩu, vốn FDI của Việt Nam' + (q ? ', cùng tăng trưởng GDP quý vừa qua.' : '.') + ' Ngày công bố có thể lệch 1–2 ngày.', lon: q });
       }
       const fbd = [1, 2, 3].find((n) => { const w = new Date(Date.UTC(y, mo, n)).getUTCDay(); return w !== 0 && w !== 6; });
-      if (d === fbd) out.push({ id: 'pmi' + x, d: vnTime(y, mo, d, 7, 30), nguon: 'vn', co: '🏭', ten: 'PMI sản xuất Việt Nam (S&P Global)', vi_sao: 'Trên 50 là nhà máy Việt Nam đang mở rộng sản xuất, đơn hàng mới tăng; dưới 50 là thu hẹp.', lon: false });
+      if (d === fbd) out.push({ id: 'pmi' + x, d: vnTime(y, mo, d, 7, 30), nguon: 'vn', co: '', ten: 'PMI sản xuất Việt Nam (S&P Global)', vi_sao: 'Trên 50 là nhà máy Việt Nam đang mở rộng sản xuất, đơn hàng mới tăng; dưới 50 là thu hẹp.', lon: false });
     }
     return out.filter((e) => +e.d > +now - 12 * 3600e3);
   }
 
   const EVK = { DIV: 'Cổ tức tiền', ISS: 'Phát hành, cổ tức cổ phiếu', AIS: 'Niêm yết thêm', MEET: 'Họp cổ đông', KIND: 'Cổ tức hiện vật', RETU: 'Trả cổ tức', MOVE: 'Chuyển sàn' };
   const SAN = ['HOSE', 'HNX', 'UPCoM'];
-  const corpEvents = (minGt) => ((S.lich && S.lich.doanh_nghiep) || []).filter((x) => x.gt >= minGt).map((x) => ({ id: 'dn' + x.ma + x.t + x.ten, d: new Date(x.t), nguon: 'dn', co: '🏢', ma: x.ma,
+  const corpEvents = (minGt) => ((S.lich && S.lich.doanh_nghiep) || []).filter((x) => x.gt >= minGt).map((x) => ({ id: 'dn' + x.ma + x.t + x.ten, d: new Date(x.t), nguon: 'dn', co: '', ma: x.ma,
     ten: x.ma + ': ' + x.ten, vi_sao: 'Ngày giao dịch không hưởng quyền: mua từ ngày này sẽ không được nhận quyền, giá tham chiếu được điều chỉnh tương ứng.', lon: false, san: x.san, loai: x.loai, gt: x.gt }));
 
-  const briefEvents = () => (S.brief && S.brief.su_kien || []).map((e) => ({ id: 'bt' + e.ten, d: dt(e.thoi_gian), nguon: 'bt', co: '📰', ten: e.ten, vi_sao: e.vi_sao, lon: !!e.canh_bao })).filter((e) => e.d);
+  const briefEvents = () => (S.brief && S.brief.su_kien || []).map((e) => ({ id: 'bt' + e.ten, d: dt(e.thoi_gian), nguon: 'bt', co: '', ten: e.ten, vi_sao: e.vi_sao, lon: !!e.canh_bao })).filter((e) => e.d);
 
   // danh sách hợp nhất, sự kiện bản tin trùng giờ với lịch thế giới thì gộp lời giải thích của bản tin vào
   function events() {
@@ -122,7 +122,7 @@
 
   // ---------- trang Sự kiện ----------
   let evF = 'all';
-  const NGUON = [['all', 'Tất cả'], ['tg', '🌐 Thế giới'], ['vn', '🏠 Việt Nam'], ['dn', '🏢 Doanh nghiệp'], ['bt', '📰 Bản tin']];
+  const NGUON = [['all', 'Tất cả'], ['tg', 'Thế giới'], ['vn', 'Việt Nam'], ['dn', 'Doanh nghiệp'], ['bt', 'Bản tin']];
   const dayLabel = (d) => { const x = Math.floor((+d + 7 * 3600e3) / DAY) - today(); const p = vnParts(d); return (x === 0 ? 'Hôm nay, ' : x === 1 ? 'Ngày mai, ' : x === -1 ? 'Hôm qua, ' : '') + THU[p.weekday] + ' ' + p.day + '/' + p.month; };
   function evItem(e, compact) {
     const past = +e.d < Date.now() - 30 * 60000;
@@ -137,7 +137,7 @@
     }
     if (!past) { const cd = mk('div', 'ev-cd', until(e.d)); cd.dataset.t = +e.d; body.appendChild(cd); }
     it.append(dbox, body);
-    if (!past) { const b = mk('button', 'ev-add', '📅'); b.type = 'button'; b.title = 'Thêm vào lịch'; b.setAttribute('aria-label', 'Thêm "' + e.ten + '" vào lịch'); b.onclick = () => ics([e]); it.appendChild(b); } else it.appendChild(mk('span'));
+    if (!past) { const b = mk('button', 'ev-add', '+ Lịch'); b.type = 'button'; b.title = 'Thêm vào lịch'; b.setAttribute('aria-label', 'Thêm "' + e.ten + '" vào lịch'); b.onclick = () => ics([e]); it.appendChild(b); } else it.appendChild(mk('span'));
     return it;
   }
   const visible = () => {

@@ -2,10 +2,10 @@
 // kw = từ khóa tìm tin liên quan, lq = mã cổ phiếu Việt Nam chịu ảnh hưởng.
 (() => {
   BT.GROUPS = [
-    ['vn', '🏠', 'Chỉ số Việt Nam'], ['nganh', '🏭', 'Ngành Việt Nam'], ['vang', '🥇', 'Vàng & USD trong nước'],
-    ['us', '🗽', 'Chứng khoán Mỹ'], ['asia', '🌏', 'Chứng khoán châu Á'], ['eu', '🏰', 'Chứng khoán châu Âu'], ['cp', '🏢', 'Cổ phiếu lớn thế giới'],
-    ['kl', '⛏️', 'Kim loại'], ['nl', '🛢️', 'Năng lượng'], ['ns', '🌾', 'Nông sản'],
-    ['tt', '💱', 'Tiền tệ'], ['ls', '📈', 'Lãi suất & trái phiếu'], ['crypto', '🪙', 'Tiền số'], ['etf', '🧺', 'Quỹ ETF'],
+    ['vn', '', 'Chỉ số Việt Nam'], ['nganh', '', 'Ngành Việt Nam'], ['vang', '', 'Vàng & USD trong nước'],
+    ['us', '', 'Chứng khoán Mỹ'], ['asia', '', 'Chứng khoán châu Á'], ['eu', '', 'Chứng khoán châu Âu'], ['cp', '', 'Cổ phiếu lớn thế giới'],
+    ['kl', '', 'Kim loại'], ['nl', '', 'Năng lượng'], ['ns', '', 'Nông sản'],
+    ['tt', '', 'Tiền tệ'], ['ls', '', 'Lãi suất & trái phiếu'], ['crypto', '', 'Tiền số'], ['etf', '', 'Quỹ ETF'],
   ];
   BT.GNAME = Object.fromEntries(BT.GROUPS.map((g) => [g[0], g[2]]));
 

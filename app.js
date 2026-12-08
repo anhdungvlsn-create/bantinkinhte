@@ -122,7 +122,7 @@
     if (o.spark) { const sp = BT.spark && BT.spark(o.spark.s, o.spark.from); if (sp) { sp.setAttribute('preserveAspectRatio', 'none'); sp.removeAttribute('width'); sp.removeAttribute('height'); const w = mk('div', 'g-spark'); w.appendChild(sp); c.appendChild(w); } }
     if (o.why) c.appendChild(mk('p', 'g-why', o.why));
     if (o.facts && o.facts.length) { const ul = mk('ul', 'g-facts'); o.facts.forEach((f) => ul.appendChild(mk('li', '', f))); c.appendChild(ul); }
-    if (o.watch) c.appendChild(mk('div', 'g-watch', '👀 ' + o.watch));
+    if (o.watch) c.appendChild(mk('div', 'g-watch', '' + o.watch));
     return c;
   }
   const trendTxt = (k) => { const t = trend(k); return t ? t.txt + ' (20 phiên ' + fmtPct(t.r20, 1) + ')' : null; };
@@ -135,20 +135,20 @@
       const st = S.live && S.live.stocks;
       if (st && st.length) { const n = d3.sum(st, (x) => (x.nn_mua || 0) - (x.nn_ban || 0)) / 1e9; if (Math.abs(n) >= 0.5) f.push('Khối ngoại ' + (n >= 0 ? 'mua' : 'bán') + ' ròng ' + d3.format(',.0f')(Math.abs(n)) + ' tỷ trong rổ VN30'); }
       if (trendTxt('vnindex')) f.push(trendTxt('vnindex'));
-      cards.push({ ico: '🏠', t: 'Cổ phiếu Việt Nam', den: s ? s.den : lightOfTrend(trend('vnindex')), rows: [row('vnindex'), row('vn30')], spark: series('vnindex') && { s: series('vnindex'), from }, why: s ? s.ly_do : null, facts: f, watch: s && s.doi_nhan_dinh !== '—' ? s.doi_nhan_dinh : null }); }
+      cards.push({ ico: '', t: 'Cổ phiếu Việt Nam', den: s ? s.den : lightOfTrend(trend('vnindex')), rows: [row('vnindex'), row('vn30')], spark: series('vnindex') && { s: series('vnindex'), from }, why: s ? s.ly_do : null, facts: f, watch: s && s.doi_nhan_dinh !== '—' ? s.doi_nhan_dinh : null }); }
     // tiền gửi & USD
     { const s = sigOf('USD/VND'); const r = BT.rateStats && BT.rateStats(12); const f = [];
       if (r) f.push(`Lãi 12 tháng: cao nhất ${d3.format('.2f')(r.best.v).replace('.', ',')}% (${r.best.ten}), trung vị ${d3.format('.2f')(r.median).replace('.', ',')}%`);
       if (r && r.big4) f.push(`Nhóm Big4 trung bình ${d3.format('.2f')(r.big4).replace('.', ',')}%`);
       if (trendTxt('usdvnd')) f.push('Tỷ giá: ' + trendTxt('usdvnd').toLowerCase());
       const vcb = S.L.vcb;
-      cards.push({ ico: '🏦', t: 'Tiền gửi & USD', den: s ? s.den : lightOfTrend(trend('usdvnd'), true), rows: [row('vcb', 'USD Vietcombank (bán)'), row('usdvnd', 'USD/VND liên ngân hàng')], spark: series('usdvnd') && { s: series('usdvnd'), from }, why: s ? s.ly_do : (vcb ? 'Đèn tính theo xu hướng tỷ giá: USD tăng là bất lợi cho người giữ VND.' : null), facts: f, watch: s && s.doi_nhan_dinh !== '—' ? s.doi_nhan_dinh : null }); }
+      cards.push({ ico: '', t: 'Tiền gửi & USD', den: s ? s.den : lightOfTrend(trend('usdvnd'), true), rows: [row('vcb', 'USD Vietcombank (bán)'), row('usdvnd', 'USD/VND liên ngân hàng')], spark: series('usdvnd') && { s: series('usdvnd'), from }, why: s ? s.ly_do : (vcb ? 'Đèn tính theo xu hướng tỷ giá: USD tăng là bất lợi cho người giữ VND.' : null), facts: f, watch: s && s.doi_nhan_dinh !== '—' ? s.doi_nhan_dinh : null }); }
     // vàng
     { const s = sigOf('Vàng'); const p = BT.goldPremium && BT.goldPremium(); const f = [];
       if (p) f.push(`SJC đắt hơn thế giới ${fmtTr(p.diff)}/lượng (${fmtPct(p.pct, 1)})`);
       if (S.L.sjc && S.L.sjc.buy) f.push(`Mua–bán SJC chênh ${fmtTr(S.L.sjc.sell - S.L.sjc.buy)}`);
       if (trendTxt('xau')) f.push('Thế giới: ' + trendTxt('xau').toLowerCase());
-      cards.push({ ico: '🥇', t: 'Vàng', den: s ? s.den : lightOfTrend(trend('xau')), rows: [row('sjc', 'SJC bán ra (tr/lượng)'), row('nhan', 'Nhẫn 999.9 (tr/lượng)'), row('xau', 'Thế giới (USD/oz)')], spark: series('xau') && { s: series('xau'), from }, why: s ? s.ly_do : null, facts: f, watch: s && s.doi_nhan_dinh !== '—' ? s.doi_nhan_dinh : null }); }
+      cards.push({ ico: '', t: 'Vàng', den: s ? s.den : lightOfTrend(trend('xau')), rows: [row('sjc', 'SJC bán ra (tr/lượng)'), row('nhan', 'Nhẫn 999.9 (tr/lượng)'), row('xau', 'Thế giới (USD/oz)')], spark: series('xau') && { s: series('xau'), from }, why: s ? s.ly_do : null, facts: f, watch: s && s.doi_nhan_dinh !== '—' ? s.doi_nhan_dinh : null }); }
     // crypto & Mỹ
     { const s1 = sigOf('Bitcoin'), s2 = sigOf('Mỹ & Nvidia'); const f = [];
       const rank = { do: 2, vang: 1, xanh: 0 };
@@ -156,7 +156,7 @@
       const den = dens.length ? dens.sort((a, b) => rank[b] - rank[a])[0] : lightOfTrend(trend('btc'));
       if (trendTxt('btc')) f.push('Bitcoin: ' + trendTxt('btc').toLowerCase());
       if (trendTxt('spx')) f.push('S&P 500: ' + trendTxt('spx').toLowerCase());
-      cards.push({ ico: '🌐', t: 'Crypto & chứng khoán Mỹ', den, rows: [row('btc', 'Bitcoin (USD)'), row('spx'), row('ndx'), row('nvda')], spark: series('btc') && { s: series('btc'), from }, why: [s1 && 'Bitcoin: ' + s1.ly_do, s2 && 'Mỹ: ' + s2.ly_do].filter(Boolean).join(' ') || null, facts: f, watch: [s1, s2].filter((x) => x && x.doi_nhan_dinh && x.doi_nhan_dinh !== '—').map((x) => x.nhom + ': ' + x.doi_nhan_dinh).join(' · ') || null }); }
+      cards.push({ ico: '', t: 'Crypto & chứng khoán Mỹ', den, rows: [row('btc', 'Bitcoin (USD)'), row('spx'), row('ndx'), row('nvda')], spark: series('btc') && { s: series('btc'), from }, why: [s1 && 'Bitcoin: ' + s1.ly_do, s2 && 'Mỹ: ' + s2.ly_do].filter(Boolean).join(' ') || null, facts: f, watch: [s1, s2].filter((x) => x && x.doi_nhan_dinh && x.doi_nhan_dinh !== '—').map((x) => x.nhom + ': ' + x.doi_nhan_dinh).join(' · ') || null }); }
     $('groups').replaceChildren(...cards.map(groupCard));
   }
 
@@ -171,24 +171,24 @@
   }).filter((n) => isFinite(n) && n > 0);
   function checkItems() {
     const out = []; const now = Date.now();
-    (BT.events ? BT.events() : []).filter((e) => e.lon && +e.d > now && +e.d - now < 72 * 3600e3).slice(0, 4).forEach((e) => out.push({ id: 'ev' + e.id, lv: 'hot', ico: '📅', t: e.ten + ' · ' + THU_NGAN[vnParts(e.d).weekday] + ' ' + fmtHM(e.d), s: (e.vi_sao || '') + ' ' + until(e.d) + '.' }));
-    TICK.map((k) => S.L[k]).filter((l) => l && typeof l.chg === 'number' && Math.abs(l.chg) >= (l.g === 'crypto' ? 0.05 : l.k === 'vix' ? 0.1 : 0.025)).forEach((l) => out.push({ id: 'mv' + l.k, lv: 'hot', ico: l.chg > 0 ? '🚀' : '⚠️', t: A[l.k].n + ' ' + (l.chg > 0 ? 'tăng mạnh ' : 'giảm mạnh ') + fmtPct(l.chg), s: 'Biến động lớn trong phiên. Đừng vội mua đuổi hay bán tháo, bấm để xem hồ sơ và tìm nguyên nhân.', k: l.k }));
+    (BT.events ? BT.events() : []).filter((e) => e.lon && +e.d > now && +e.d - now < 72 * 3600e3).slice(0, 4).forEach((e) => out.push({ id: 'ev' + e.id, lv: 'hot', ico: '', t: e.ten + ' · ' + THU_NGAN[vnParts(e.d).weekday] + ' ' + fmtHM(e.d), s: (e.vi_sao || '') + ' ' + until(e.d) + '.' }));
+    TICK.map((k) => S.L[k]).filter((l) => l && typeof l.chg === 'number' && Math.abs(l.chg) >= (l.g === 'crypto' ? 0.05 : l.k === 'vix' ? 0.1 : 0.025)).forEach((l) => out.push({ id: 'mv' + l.k, lv: 'hot', ico: l.chg > 0 ? '' : '', t: A[l.k].n + ' ' + (l.chg > 0 ? 'tăng mạnh ' : 'giảm mạnh ') + fmtPct(l.chg), s: 'Biến động lớn trong phiên. Đừng vội mua đuổi hay bán tháo, bấm để xem hồ sơ và tìm nguyên nhân.', k: l.k }));
     (S.brief && S.brief.tin_hieu || []).forEach((s) => {
       const k = SIG_KEY[s.nhom]; const p = k && BT.lastPrice(k); if (!p) return;
       const sup = nums(s.ho_tro), res = nums(s.khang_cu);
       const near = (arr) => arr.filter((x) => x > p * 0.5 && x < p * 2).map((x) => [x, Math.abs(p / x - 1)]).sort((a, b) => a[1] - b[1])[0];
       const ns = near(sup), nr = near(res);
-      if (ns && ns[1] <= 0.03) out.push({ id: 'sp' + k, lv: p < ns[0] ? 'hot' : 'info', ico: '🛟', t: `${s.nhom} ${p < ns[0] ? 'đã xuống dưới' : 'gần'} vùng hỗ trợ ${fmtNum(ns[0])}`, s: `Giá hiện ${fmtNum(p)}. ${p < ns[0] ? 'Thủng hỗ trợ là tín hiệu yếu theo bản tin.' : 'Nếu giữ được vùng này, đà giảm có thể chậm lại.'}` });
-      if (nr && nr[1] <= 0.03) out.push({ id: 'rs' + k, lv: 'info', ico: '🧱', t: `${s.nhom} ${p > nr[0] ? 'đã vượt' : 'sát'} kháng cự ${fmtNum(nr[0])}`, s: `Giá hiện ${fmtNum(p)}. ${p > nr[0] ? 'Vượt kháng cự là tín hiệu mạnh nếu giữ được vài phiên.' : 'Vùng giá dễ gặp lực bán.'}` });
+      if (ns && ns[1] <= 0.03) out.push({ id: 'sp' + k, lv: p < ns[0] ? 'hot' : 'info', ico: '', t: `${s.nhom} ${p < ns[0] ? 'đã xuống dưới' : 'gần'} vùng hỗ trợ ${fmtNum(ns[0])}`, s: `Giá hiện ${fmtNum(p)}. ${p < ns[0] ? 'Thủng hỗ trợ là tín hiệu yếu theo bản tin.' : 'Nếu giữ được vùng này, đà giảm có thể chậm lại.'}` });
+      if (nr && nr[1] <= 0.03) out.push({ id: 'rs' + k, lv: 'info', ico: '', t: `${s.nhom} ${p > nr[0] ? 'đã vượt' : 'sát'} kháng cự ${fmtNum(nr[0])}`, s: `Giá hiện ${fmtNum(p)}. ${p > nr[0] ? 'Vượt kháng cự là tín hiệu mạnh nếu giữ được vài phiên.' : 'Vùng giá dễ gặp lực bán.'}` });
     });
     const gp = BT.goldPremium && BT.goldPremium();
-    if (gp && gp.pct > 0.08) out.push({ id: 'gp', lv: 'info', ico: '🥇', t: `Vàng SJC đắt hơn thế giới ${fmtPct(gp.pct, 1)}`, s: `Mua 1 lượng là trả thêm khoảng ${fmtTr(gp.diff)} so với giá quốc tế. Chênh này có thể co lại khi tăng nguồn cung.` });
+    if (gp && gp.pct > 0.08) out.push({ id: 'gp', lv: 'info', ico: '', t: `Vàng SJC đắt hơn thế giới ${fmtPct(gp.pct, 1)}`, s: `Mua 1 lượng là trả thêm khoảng ${fmtTr(gp.diff)} so với giá quốc tế. Chênh này có thể co lại khi tăng nguồn cung.` });
     const r = BT.rateStats && BT.rateStats(12);
-    if (r) out.push({ id: 'rt', lv: 'ok', ico: '🏦', t: `Lãi tiết kiệm 12 tháng cao nhất ${d3.format('.2f')(r.best.v).replace('.', ',')}% tại ${r.best.ten}`, s: `Trung vị thị trường ${d3.format('.2f')(r.median).replace('.', ',')}%. Tiền nhàn rỗi để không là đang mất lãi.` });
+    if (r) out.push({ id: 'rt', lv: 'ok', ico: '', t: `Lãi tiết kiệm 12 tháng cao nhất ${d3.format('.2f')(r.best.v).replace('.', ',')}% tại ${r.best.ten}`, s: `Trung vị thị trường ${d3.format('.2f')(r.median).replace('.', ',')}%. Tiền nhàn rỗi để không là đang mất lãi.` });
     const base = S.brief && (S.brief.kich_ban || []).find((k) => k.ten === 'Cơ sở');
-    if (base && base.dau_hieu) out.push({ id: 'kb', lv: 'info', ico: '🔭', t: 'Dấu hiệu kịch bản cơ sở', s: base.dau_hieu });
+    if (base && base.dau_hieu) out.push({ id: 'kb', lv: 'info', ico: '', t: 'Dấu hiệu kịch bản cơ sở', s: base.dau_hieu });
     const due = S.fc.map((x) => ({ t: x['Dự báo'], h: dt(x['Hạn kiểm tra']), kq: x['Kết quả'] })).filter((x) => (!x.kq || x.kq === 'Chưa đến hạn') && x.h && +x.h - now < 48 * 3600e3 && +x.h > now - 864e5);
-    due.slice(0, 2).forEach((x, i) => out.push({ id: 'fc' + i + x.t, lv: 'info', ico: '🎯', t: 'Dự báo sắp đến hạn chấm (' + fmtDM(x.h) + ')', s: x.t }));
+    due.slice(0, 2).forEach((x, i) => out.push({ id: 'fc' + i + x.t, lv: 'info', ico: '', t: 'Dự báo sắp đến hạn chấm (' + fmtDM(x.h) + ')', s: x.t }));
     const ord = { hot: 0, info: 1, ok: 2 };
     return out.sort((a, b) => ord[a.lv] - ord[b.lv]).slice(0, 9);
   }
@@ -200,7 +200,7 @@
       const l = mk('label', 'ck ' + it.lv + (on ? ' done' : ''));
       const cb = mk('input'); cb.type = 'checkbox'; cb.checked = on;
       cb.onchange = () => { const d = store.get(key, []); const i = d.indexOf(it.id); if (cb.checked && i < 0) d.push(it.id); if (!cb.checked && i >= 0) d.splice(i, 1); store.set(key, d); l.classList.toggle('done', cb.checked); };
-      const body = mk('div', 'ck-body'); body.append(mk('b', '', it.ico + ' ' + it.t), mk('span', '', it.s));
+      const body = mk('div', 'ck-body'); body.append(mk('b', '', it.t), mk('span', '', it.s));
       if (it.k) { const b = mk('button', 'ck-go', 'Xem →'); b.type = 'button'; b.onclick = (e) => { e.preventDefault(); BT.openAsset(it.k); }; body.appendChild(b); }
       l.append(cb, body); return l;
     }));
@@ -409,10 +409,10 @@
 
   $('btn-refresh').addEventListener('click', () => loadAll().then(() => toast('Đã tải dữ liệu mới nhất.')));
   $('btn-theme').addEventListener('click', () => {
-    const cur = document.documentElement.dataset.theme || 'dark';
+    const cur = document.documentElement.dataset.theme || 'light';
     document.documentElement.dataset.theme = cur === 'dark' ? 'light' : 'dark';
     store.set('theme', document.documentElement.dataset.theme);
-    try { localStorage.setItem('bt.theme', document.documentElement.dataset.theme); } catch (e) { /* bỏ qua */ }
+    try { localStorage.setItem('bt.nen', document.documentElement.dataset.theme); } catch (e) { /* bỏ qua */ }
     BT.emit('theme');
   });
   $('btn-share').addEventListener('click', async () => {
