@@ -17,7 +17,7 @@ async function world() {
       out.push({ qg: x.country, ten: x.title, t: Date.parse(x.date), muc: x.impact === 'High' ? 2 : 1, dubao: x.forecast || '', truoc: x.previous || '' });
     }
   });
-  if (!res.some((r) => r.status === 'fulfilled')) throw new Error('ff');
+  if (!res.some((r) => r.status === 'fulfilled')) throw new Error(String(res[0].reason && res[0].reason.message || 'ff'));
   return out.sort((a, b) => a.t - b.t);
 }
 
@@ -43,7 +43,9 @@ export async function onRequestGet({ request, waitUntil }) {
   const hit = await cache.match(key); if (hit) return hit;
   const [w, c] = await Promise.allSettled([world(), corp()]);
   const loi = [w.status === 'rejected' && 'the_gioi', c.status === 'rejected' && 'doanh_nghiep'].filter(Boolean);
-  const out = new Response(JSON.stringify({ t: Date.now(), the_gioi: w.status === 'fulfilled' ? w.value : [], doanh_nghiep: c.status === 'fulfilled' ? c.value : [], loi }),
+  // ghi lý do lỗi để dễ dò nguồn nào bị chặn
+  const ly_do = [w, c].filter((r) => r.status === 'rejected').map((r) => String(r.reason && r.reason.message || r.reason).slice(0, 160));
+  const out = new Response(JSON.stringify({ t: Date.now(), the_gioi: w.status === 'fulfilled' ? w.value : [], doanh_nghiep: c.status === 'fulfilled' ? c.value : [], loi, ly_do }),
     { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=1800' } });
   if (!loi.length) waitUntil(cache.put(key, out.clone()));
   return out;
