@@ -1,46 +1,54 @@
 // Cloudflare Pages Function: GET /api/live
-// Giá trực tiếp từ nguồn công khai: Yahoo Finance (Mỹ, vàng, dầu, crypto…), SSI iBoard (VN-Index, VN30),
-// PNJ (vàng trong nước), Vietcombank (tỷ giá), CafeF (lãi suất tiết kiệm). Cache 60 giây ở edge. Nguồn nào lỗi thì bỏ qua nguồn đó.
-const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36';
+// Giá trực tiếp từ nguồn công khai: Yahoo Finance (khoảng 80 thị trường thế giới), SSI iBoard (chỉ số và ngành Việt Nam, rổ VN30),
+// PNJ (vàng trong nước), Vietcombank (tỷ giá), CafeF (lãi suất tiết kiệm). Mỗi tài sản kèm chỉ số tóm tắt 1 năm (lời/lỗ theo kỳ,
+// đỉnh/đáy 52 tuần, MA50/MA200, RSI, biến động, đường giá 3 tháng). Cache 60 giây ở edge. Nguồn nào lỗi thì bỏ qua nguồn đó.
+import { UA, YAHOO, VN, j, cached, pack, stats, withLive, dayOf, vndirect } from '../_lib/danh-muc.js';
 
-// k: khóa dùng chung với /api/history; name trùng tên tài sản trong Sheet để ghép với bản tin
-const YAHOO = [
-  ['spx', '^GSPC', 'S&P 500', 'điểm'], ['ndx', '^IXIC', 'Nasdaq', 'điểm'], ['dji', '^DJI', 'Dow Jones', 'điểm'],
-  ['n225', '^N225', 'Nikkei 225', 'điểm'], ['hsi', '^HSI', 'Hang Seng', 'điểm'],
-  ['xau', 'GC=F', 'Vàng thế giới', 'USD/oz'], ['xag', 'SI=F', 'Bạc thế giới', 'USD/oz'], ['wti', 'CL=F', 'Dầu WTI', 'USD/thùng'],
-  ['dxy', 'DX-Y.NYB', 'DXY', 'điểm'], ['us10y', '^TNX', 'Lợi suất 10 năm Mỹ', '%'], ['tlt', 'TLT', 'Trái phiếu Mỹ dài hạn (TLT)', 'USD'],
-  ['nvda', 'NVDA', 'Nvidia', 'USD'], ['btc', 'BTC-USD', 'Bitcoin', 'USD'], ['eth', 'ETH-USD', 'Ethereum', 'USD'],
-  ['usdvnd', 'VND=X', 'USD/VND', 'VND'],
-];
+const meta = (g, n, s, unit, usd) => ({ g, n, s, unit, usd: !!usd });
 
-const j = async (url, init) => {
-  const r = await fetch(url, { ...init, headers: { 'user-agent': UA, ...(init && init.headers) } });
-  if (!r.ok) throw new Error(url + ' ' + r.status);
-  return r.json();
-};
-
-async function yahoo() {
-  const syms = YAHOO.map((x) => encodeURIComponent(x[1])).join(',');
-  const d = await j(`https://query1.finance.yahoo.com/v7/finance/spark?symbols=${syms}&range=1d&interval=1d`);
+async function yahooBatch(list) {
+  const syms = list.map((x) => encodeURIComponent(x[1])).join(',');
+  const d = await j(`https://query1.finance.yahoo.com/v7/finance/spark?symbols=${syms}&range=1y&interval=1d`);
   const out = [];
   for (const r of d.spark.result || []) {
-    const def = YAHOO.find((x) => x[1] === r.symbol); const m = r.response && r.response[0] && r.response[0].meta;
+    const def = list.find((x) => x[1] === r.symbol); const x = r.response && r.response[0]; const m = x && x.meta;
     if (!def || !m || typeof m.regularMarketPrice !== 'number') continue;
-    const prev = m.chartPreviousClose ?? m.previousClose;
-    out.push({ k: def[0], name: def[2], unit: def[3], price: m.regularMarketPrice, prev, chg: prev ? m.regularMarketPrice / prev - 1 : null,
-      hi52: m.fiftyTwoWeekHigh, lo52: m.fiftyTwoWeekLow, t: m.regularMarketTime * 1000, src: 'Yahoo Finance' });
+    const off = m.gmtoffset || 0; const h = pack(x.timestamp || [], ((x.indicators || {}).quote || [{}])[0].close || [], off);
+    const day = dayOf(m.regularMarketTime, off); const s = withLive(h, m.regularMarketPrice, day);
+    // giá đóng cửa phiên trước = phiên cuối cùng có ngày nhỏ hơn ngày giao dịch hiện tại
+    let prev = null; for (let i = s.d.length - 1; i >= 0; i--) if (s.d[i] < day) { prev = s.c[i]; break; }
+    out.push({ k: def[0], ...meta(def[4], def[2], def[3], def[5], def[6]), name: def[2], price: m.regularMarketPrice, prev, chg: prev ? m.regularMarketPrice / prev - 1 : null,
+      t: m.regularMarketTime * 1000, src: 'Yahoo Finance', ...stats(s.d, s.c) });
   }
   return out;
 }
+async function yahoo() {
+  const parts = []; for (let i = 0; i < YAHOO.length; i += 20) parts.push(YAHOO.slice(i, i + 20));
+  const res = await Promise.allSettled(parts.map(yahooBatch));
+  const out = res.flatMap((r) => (r.status === 'fulfilled' ? r.value : []));
+  if (!out.length) throw new Error('yahoo');
+  return out;
+}
 
+// lịch sử 400 ngày của chỉ số Việt Nam, cache 1 giờ
+const vnHist = () => cached('vnhist-v1', 3600, async () => {
+  const to = Math.floor(Date.now() / 1000), from = to - 400 * 86400;
+  const res = await Promise.allSettled(VN.map((x) => vndirect(x[2], from, to)));
+  return Object.fromEntries(res.map((r, i) => [VN[i][0], r.status === 'fulfilled' ? r.value : null]));
+});
 async function vnIndex() {
-  const one = async (id, k, name) => {
+  const H = await vnHist().catch(() => ({}));
+  const one = async ([k, id, , name, s, g]) => {
     const d = (await j(`https://iboard-query.ssi.com.vn/exchange-index/${id}?hasHistory=false`)).data;
-    return { k, name, unit: 'điểm', price: d.indexValue, prev: d.prevIndexValue, chg: d.prevIndexValue ? d.indexValue / d.prevIndexValue - 1 : null, t: d.time, src: 'SSI iBoard',
-      breadth: { up: d.advances, down: d.declines, flat: d.nochanges, ceil: d.ceiling, floor: d.floor },
-      value: d.totalValue, foreign: { buy: d.totalBuyForeignQtty, sell: d.totalSellForeignQtty } };
+    const price = d.indexValue, prev = d.prevIndexValue;
+    const h = H[k]; const st = h && h.d.length ? withLive(h, price, dayOf(Date.now() / 1000)) : null;
+    return { k, ...meta(g, name, s, 'điểm'), name, price, prev, chg: prev ? price / prev - 1 : null, t: d.time, src: 'SSI iBoard',
+      breadth: { up: d.advances, down: d.declines, flat: d.nochanges, ceil: d.ceiling, floor: d.floor }, value: d.totalValue, ...(st ? stats(st.d, st.c) : {}) };
   };
-  return Promise.all([one('VNINDEX', 'vnindex', 'VN-Index'), one('VN30', 'vn30', 'VN30')]);
+  const res = await Promise.allSettled(VN.map(one));
+  const out = res.filter((r) => r.status === 'fulfilled').map((r) => r.value);
+  if (!out.length) throw new Error('ssi');
+  return out;
 }
 
 async function vn30Stocks() {
@@ -55,11 +63,11 @@ async function gold() {
   const d = await j('https://edge-api.pnj.io/ecom-frontend/v1/get-gold-price?zone=00');
   const m = String(d.updateDate || '').match(/(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})/);
   const t = m ? Date.parse(`${m[3]}-${m[2]}-${m[1]}T${m[4]}:${m[5]}:00+07:00`) : Date.now();
-  const row = (masp, k, name) => {
+  const row = (masp, k, name, s) => {
     const x = (d.data || []).find((r) => r.masp === masp); if (!x || !+x.giaban) return null;
-    return { k, name, unit: 'triệu/lượng', price: x.giaban / 100, buy: x.giamua / 100, sell: x.giaban / 100, chg: null, t, src: 'PNJ' };
+    return { k, ...meta('vang', name, s, 'triệu/lượng'), name, price: x.giaban / 100, buy: x.giamua / 100, sell: x.giaban / 100, chg: null, t, src: 'PNJ' };
   };
-  return [row('SJC', 'sjc', 'Vàng SJC'), row('N24K', 'nhan', 'Vàng nhẫn 999.9')].filter(Boolean);
+  return [row('SJC', 'sjc', 'Vàng SJC', 'SJC'), row('N24K', 'nhan', 'Vàng nhẫn 999.9', 'Nhẫn')].filter(Boolean);
 }
 
 // Lãi suất tiết kiệm online các ngân hàng, lấy từ dữ liệu có sẵn trong trang CafeF
@@ -73,22 +81,25 @@ async function rates() {
     .filter((b) => Object.keys(b.ky).length);
 }
 
+// Tỷ giá Vietcombank: USD vào bảng giá, mọi ngoại tệ vào bảng tỷ giá
 async function vcb() {
   const now = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
   const d = await j('https://www.vietcombank.com.vn/api/exchangerates?date=' + now);
-  const u = (d.Data || []).find((x) => x.currencyCode === 'USD'); if (!u) throw new Error('vcb');
-  return [{ k: 'vcb', name: 'USD Vietcombank', unit: 'VND', price: +u.sell, buy: +u.transfer, sell: +u.sell, cash: +u.cash, chg: null, t: Date.parse(d.UpdatedDate), src: 'Vietcombank' }];
+  const all = (d.Data || []).map((x) => ({ ma: x.currencyCode, ten: x.currencyName, tm: +x.cash || null, ck: +x.transfer || null, ban: +x.sell || null })).filter((x) => x.ban);
+  const u = all.find((x) => x.ma === 'USD'); if (!u) throw new Error('vcb');
+  return { items: [{ k: 'vcb', ...meta('vang', 'USD Vietcombank', 'USD', 'VND'), name: 'USD Vietcombank', price: u.ban, buy: u.ck, sell: u.ban, cash: u.tm, chg: null, t: Date.parse(d.UpdatedDate), src: 'Vietcombank' }], tygia: all };
 }
 
 export async function onRequestGet({ request, waitUntil }) {
-  const cache = caches.default; const key = new Request(new URL('/api/live', request.url).toString());
+  const cache = caches.default; const key = new Request(new URL('/api/live?v=2', request.url).toString());
   const hit = await cache.match(key); if (hit) return hit;
   const jobs = { yahoo: yahoo(), vn: vnIndex(), gold: gold(), vcb: vcb(), stocks: vn30Stocks(), rates: rates() };
   const res = await Promise.allSettled(Object.values(jobs));
   const names = Object.keys(jobs); const err = [];
-  const got = Object.fromEntries(res.map((r, i) => { if (r.status === 'rejected') err.push(names[i]); return [names[i], r.status === 'fulfilled' ? r.value : []]; }));
-  const body = JSON.stringify({ t: Date.now(), items: [...got.vn, ...got.gold, ...got.vcb, ...got.yahoo], stocks: got.stocks, laisuat: got.rates, loi: err });
+  const got = Object.fromEntries(res.map((r, i) => { if (r.status === 'rejected') err.push(names[i]); return [names[i], r.status === 'fulfilled' ? r.value : null]; }));
+  const body = JSON.stringify({ t: Date.now(), items: [...(got.vn || []), ...(got.gold || []), ...((got.vcb && got.vcb.items) || []), ...(got.yahoo || [])],
+    tygia: (got.vcb && got.vcb.tygia) || [], stocks: got.stocks || [], laisuat: got.rates || [], loi: err });
   const out = new Response(body, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=60' } });
-  if (!err.length || got.yahoo.length) waitUntil(cache.put(key, out.clone()));
+  if (!err.length || got.yahoo) waitUntil(cache.put(key, out.clone()));
   return out;
 }

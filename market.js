@@ -26,7 +26,7 @@
       keys.forEach((k) => {
         const l = S.L[k]; const s = series(k); const price = lastPrice(k);
         if (price === null) return;
-        const r = mk('div', 'brow' + (s ? ' click' : '')); r.tabIndex = s ? 0 : -1;
+        const r = mk('div', 'brow click'); r.tabIndex = 0;
         const nm = mk('span', 'bname'); nm.append(mk('i', 'badge', A[k].s), mk('span', '', A[k].n));
         const pr = mk('span', 'num bprice');
         if (l && typeof l.buy === 'number') { pr.append(mk('b', '', fmtNum(l.sell)), mk('small', '', 'mua ' + fmtNum(l.buy))); } else pr.append(mk('b', '', fmtNum(price)), mk('small', '', (l && l.unit) || ''));
@@ -38,7 +38,7 @@
         const sp = mk('span', 'c5'); if (s) sp.appendChild(spark(s, today() - 91));
         const chg = mk('span', 'num c2'); chg.appendChild(mk('span', 'pchip ' + updown(c1), typeof c1 === 'number' ? arrow(c1) + ' ' + fmtPct(c1).replace(/^[+-]/, '') : '—'));
         r.append(nm, pr, chg, cell(ytd, 'c3'), cell(y1, 'c4'), sp);
-        if (s) { const go = () => { ch.sel = [k]; ch.mode = 'gia'; renderChart(); $('chart-block').scrollIntoView({ behavior: 'smooth' }); }; r.onclick = go; r.onkeydown = (e) => { if (e.key === 'Enter') go(); }; }
+        { const go = () => BT.openAsset(k); r.onclick = go; r.onkeydown = (e) => { if (e.key === 'Enter') go(); }; }
         g.appendChild(r);
       });
       return g;
@@ -265,7 +265,7 @@
     $('vn30').replaceChildren(...L.map((s) => {
       const cls = s.gia >= s.tran ? 'ceil' : s.gia <= s.san ? 'floor' : updown(s.chg);
       const tr = mk('tr'); const w = watch.get(s.ma);
-      const ma = mk('td', 'ma ' + cls); ma.append(document.createTextNode((w ? '★ ' : '') + s.ma)); ma.title = s.ten || '';
+      const ma = mk('td', 'ma ' + cls); ma.append(document.createTextNode((w ? '★ ' : '') + s.ma)); ma.title = s.ten || ''; ma.classList.add('click'); ma.onclick = () => BT.openAsset(s.ma);
       tr.append(ma, mk('td', 'num ' + cls, fmtVnd(s.gia)), mk('td', 'num ' + cls, fmtPct(s.chg)), mk('td', 'num', d3.format(',.0f')((s.gt || 0) / 1e9) + ' tỷ'),
         mk('td', 'num ' + updown(s.nn), (s.nn > 0 ? '+' : '') + d3.format(',.1f')(s.nn) + ' tỷ'), mk('td', 'muted small', w ? w.ghi_chu || '' : ''));
       return tr;

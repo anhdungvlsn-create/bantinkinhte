@@ -1,19 +1,26 @@
-// Bản tin kinh tế – điều hướng, tải dữ liệu, trang Hôm nay và Tin tức.
+// Bản tin kinh tế – điều hướng, tải dữ liệu, trang Hôm nay và phần nhận định của trang Sự kiện.
 (() => {
   const { $, mk, empty, css, store, num, dt, fmtNum, fmtVnd, fmtPct, fmtP, fmtTr, vnParts, THU, THU_NGAN, fmtDT, fmtD, fmtDM, fmtHM, ago, until, toast,
     updown, arrow, chips, hl, link, A, SHEET_KEY, S, today, series, trend } = BT;
 
   // ---------- điều hướng theo #hash ----------
-  const VIEWS = ['hom-nay', 'thi-truong', 'chien-luoc', 'tin-tuc', 'hoc'];
+  const VIEWS = ['hom-nay', 'thi-truong', 'chien-luoc', 'su-kien', 'hoc'];
+  const ALIAS = { 'tin-tuc': 'su-kien' };
+  const SUBS = [...document.querySelectorAll('#subtabs a')].map((a) => a.dataset.s);
+  let sub = store.get('sub', 'toan-canh'); if (!SUBS.includes(sub)) sub = 'toan-canh';
   function route() {
-    const h = location.hash.slice(1); let v = VIEWS.includes(h) ? h : null; let target = null;
-    if (!v && h) { const el = document.getElementById(h); const sec = el && el.closest('.view'); if (sec) { v = sec.dataset.v; target = el; } }
+    let [h, s2] = location.hash.slice(1).split('?')[0].split('/'); h = ALIAS[h] || h;
+    let v = VIEWS.includes(h) ? h : null; let target = null;
+    if (!v && h) { const el = document.getElementById(h); const sec = el && el.closest('.view'); if (sec) { v = sec.dataset.v; target = el; const sb = el.closest('.pane'); if (sb) s2 = sb.dataset.s; } }
     v = v || 'hom-nay';
-    const changed = BT.view !== v; BT.view = v;
+    const subChanged = v === 'thi-truong' && SUBS.includes(s2) && s2 !== sub; if (subChanged) { sub = s2; store.set('sub', sub); }
+    const changed = BT.view !== v; BT.view = v; BT.sub = sub;
     document.querySelectorAll('.view').forEach((s) => { s.hidden = s.dataset.v !== v; });
     document.querySelectorAll('#tabs a').forEach((a) => { const on = a.dataset.v === v; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    if (target) target.scrollIntoView(); else if (changed) scrollTo(0, 0);
-    if (changed) { BT.emit('view'); BT.emit('resize'); }
+    document.querySelectorAll('#v-thi-truong .pane').forEach((s) => { s.hidden = s.dataset.s !== sub; });
+    document.querySelectorAll('#subtabs a').forEach((a) => { const on = a.dataset.s === sub; a.classList.toggle('on', on); if (on) { a.setAttribute('aria-current', 'page'); a.scrollIntoView({ block: 'nearest', inline: 'center' }); } else a.removeAttribute('aria-current'); });
+    if (target) target.scrollIntoView(); else if (changed) scrollTo(0, 0); else if (subChanged) $('v-thi-truong').scrollIntoView();
+    if (changed || subChanged) { BT.emit('view'); BT.emit('resize'); }
   }
   addEventListener('hashchange', route);
 
@@ -34,6 +41,8 @@
     try {
       const j = await getJson('/api/live');
       S.live = j; S.L = Object.fromEntries((j.items || []).map((x) => [x.k, x]));
+      // danh mục phía máy chủ đầy đủ hơn: thêm tài sản mới vào A, giữ tên ngắn gọn đã có
+      (j.items || []).forEach((x) => { A[x.k] = { ...A[x.k], n: (A[x.k] && A[x.k].n) || x.n, s: (A[x.k] && A[x.k].s) || x.s, g: x.g, usd: A[x.k] && 'usd' in A[x.k] ? A[x.k].usd : !!x.usd, unit: x.unit }; });
       $('live-dot').className = 'live-dot on'; $('live-txt').textContent = 'Trực tiếp ' + fmtHM(new Date(j.t || Date.now()));
       $('live-dot').title = (j.loi && j.loi.length) ? 'Một số nguồn chưa tải được: ' + j.loi.join('; ') : 'Giá cập nhật mỗi phút';
       BT.emit('live');
@@ -44,8 +53,8 @@
   async function loadHist() {
     try { const j = await getJson('/api/history'); S.hist = j.s || {}; BT.emit('hist'); } catch (e) { console.error(e); }
   }
-  async function loadNews() {
-    try { const j = await getJson('/api/news'); S.rss = (j.items || []).map((x) => ({ ...x, d: x.t ? new Date(x.t) : null })); BT.emit('rss'); } catch (e) { console.error(e); empty($('feed'), 'Không tải được tin, thử lại sau ít phút.'); empty($('mini-news'), 'Không tải được tin.'); }
+  async function loadLich() {
+    try { S.lich = await getJson('/api/lich'); BT.emit('lich'); } catch (e) { console.error(e); if (!S.lich) { S.lich = { the_gioi: [], doanh_nghiep: [] }; BT.emit('lich'); } }
   }
   async function loadSheet() {
     const fail = (ids) => (e) => { console.error(e); ids.forEach((id) => empty($(id), 'Không tải được dữ liệu, thử tải lại trang sau ít phút.')); };
@@ -54,23 +63,23 @@
         const raw = v[1] && v[1][0];
         if (!raw) { $('lead').textContent = 'Chưa có bản tin chi tiết. Bản tin tiếp theo sẽ cập nhật lúc 6h30 hoặc 20h45.'; return; }
         S.brief = JSON.parse(raw); BT.emit('brief');
-      }).catch(fail(['points', 'signals', 'why', 'scenarios', 'events'])),
+      }).catch(fail(['points', 'signals', 'why', 'scenarios'])),
       getTab('du_bao').then((v) => { S.fc = toRows(v); renderForecasts(); renderChecklist(); }).catch(fail(['track', 'pending'])),
       getTab('ban_tin').then((v) => { S.news = toRows(v); renderMood(); renderArchive(); }).catch(fail(['archive', 'mood-chart'])),
     ]);
   }
   async function loadAll() {
     $('btn-refresh').classList.add('spin');
-    await Promise.allSettled([loadLive().then(loadHist), loadNews(), loadSheet()]);
+    await Promise.allSettled([loadLive().then(loadHist), loadLich(), loadSheet(), BT.loadVn && BT.loadVn()]);
     $('btn-refresh').classList.remove('spin');
   }
 
   // ---------- dải giá chạy ----------
-  const TICK = ['vnindex', 'vn30', 'sjc', 'nhan', 'vcb', 'xau', 'btc', 'eth', 'spx', 'ndx', 'dji', 'nvda', 'wti', 'dxy', 'us10y', 'n225', 'hsi'];
+  const TICK = ['vnindex', 'vn30', 'hnx', 'sjc', 'nhan', 'vcb', 'xau', 'xag', 'brent', 'wti', 'hg', 'coffee', 'btc', 'eth', 'spx', 'ndx', 'dji', 'vix', 'nvda', 'n225', 'hsi', 'sse', 'kospi', 'dax', 'dxy', 'usdjpy', 'us10y'];
   function renderTicker() {
     const tk = TICK.map((k) => S.L[k]).filter((x) => x && typeof x.price === 'number');
     if (!tk.length) return;
-    const item = (a) => { const s = mk('span', 'tk'); s.append(mk('b', '', A[a.k] ? A[a.k].n : a.name), mk('span', '', fmtNum(a.price)), mk('span', updown(a.chg), typeof a.chg === 'number' ? arrow(a.chg) + fmtPct(a.chg) : '')); return s; };
+    const item = (a) => { const s = mk('span', 'tk'); s.append(mk('b', '', A[a.k] ? A[a.k].n : a.n), mk('span', '', fmtNum(a.price)), mk('span', updown(a.chg), typeof a.chg === 'number' ? arrow(a.chg) + fmtPct(a.chg) : '')); return s; };
     $('ticker-track').replaceChildren(...tk.map(item), ...tk.map(item));
     $('ticker-track').style.animationDuration = Math.max(40, tk.length * 5) + 's';
   }
@@ -126,7 +135,7 @@
       const st = S.live && S.live.stocks;
       if (st && st.length) { const n = d3.sum(st, (x) => (x.nn_mua || 0) - (x.nn_ban || 0)) / 1e9; if (Math.abs(n) >= 0.5) f.push('Khối ngoại ' + (n >= 0 ? 'mua' : 'bán') + ' ròng ' + d3.format(',.0f')(Math.abs(n)) + ' tỷ trong rổ VN30'); }
       if (trendTxt('vnindex')) f.push(trendTxt('vnindex'));
-      cards.push({ ico: '🇻🇳', t: 'Cổ phiếu Việt Nam', den: s ? s.den : lightOfTrend(trend('vnindex')), rows: [row('vnindex'), row('vn30')], spark: series('vnindex') && { s: series('vnindex'), from }, why: s ? s.ly_do : null, facts: f, watch: s && s.doi_nhan_dinh !== '—' ? s.doi_nhan_dinh : null }); }
+      cards.push({ ico: '🏠', t: 'Cổ phiếu Việt Nam', den: s ? s.den : lightOfTrend(trend('vnindex')), rows: [row('vnindex'), row('vn30')], spark: series('vnindex') && { s: series('vnindex'), from }, why: s ? s.ly_do : null, facts: f, watch: s && s.doi_nhan_dinh !== '—' ? s.doi_nhan_dinh : null }); }
     // tiền gửi & USD
     { const s = sigOf('USD/VND'); const r = BT.rateStats && BT.rateStats(12); const f = [];
       if (r) f.push(`Lãi 12 tháng: cao nhất ${d3.format('.2f')(r.best.v).replace('.', ',')}% (${r.best.ten}), trung vị ${d3.format('.2f')(r.median).replace('.', ',')}%`);
@@ -152,7 +161,6 @@
   }
 
   // ---------- việc cần để ý hôm nay ----------
-  const evList = () => (S.brief && S.brief.su_kien || []).map((e) => ({ ...e, d: dt(e.thoi_gian) })).sort((a, b) => (a.d || 0) - (b.d || 0));
   // tách các con số trong chuỗi mốc giá, vd "4.150–4.180 USD" → [4150, 4180]
   const nums = (s) => (String(s || '').match(/\d[\d.,]*/g) || []).map((x) => {
     let t = x.replace(/[.,]$/, '');
@@ -163,8 +171,8 @@
   }).filter((n) => isFinite(n) && n > 0);
   function checkItems() {
     const out = []; const now = Date.now();
-    evList().filter((e) => e.d && +e.d > now && +e.d - now < 72 * 3600e3).forEach((e) => out.push({ id: 'ev' + e.ten, lv: e.canh_bao ? 'hot' : 'info', ico: '📅', t: e.ten + ' · ' + THU_NGAN[vnParts(e.d).weekday] + ' ' + fmtHM(e.d), s: (e.vi_sao || '') + ' ' + until(e.d) + '.' }));
-    Object.values(S.L).filter((l) => typeof l.chg === 'number' && Math.abs(l.chg) >= (l.k === 'btc' || l.k === 'eth' ? 0.05 : 0.025) && A[l.k]).forEach((l) => out.push({ id: 'mv' + l.k, lv: 'hot', ico: l.chg > 0 ? '🚀' : '⚠️', t: A[l.k].n + ' ' + (l.chg > 0 ? 'tăng mạnh ' : 'giảm mạnh ') + fmtPct(l.chg), s: 'Biến động lớn trong phiên. Đừng vội mua đuổi hay bán tháo, xem nguyên nhân ở mục Tin tức.' }));
+    (BT.events ? BT.events() : []).filter((e) => e.lon && +e.d > now && +e.d - now < 72 * 3600e3).slice(0, 4).forEach((e) => out.push({ id: 'ev' + e.id, lv: 'hot', ico: '📅', t: e.ten + ' · ' + THU_NGAN[vnParts(e.d).weekday] + ' ' + fmtHM(e.d), s: (e.vi_sao || '') + ' ' + until(e.d) + '.' }));
+    TICK.map((k) => S.L[k]).filter((l) => l && typeof l.chg === 'number' && Math.abs(l.chg) >= (l.g === 'crypto' ? 0.05 : l.k === 'vix' ? 0.1 : 0.025)).forEach((l) => out.push({ id: 'mv' + l.k, lv: 'hot', ico: l.chg > 0 ? '🚀' : '⚠️', t: A[l.k].n + ' ' + (l.chg > 0 ? 'tăng mạnh ' : 'giảm mạnh ') + fmtPct(l.chg), s: 'Biến động lớn trong phiên. Đừng vội mua đuổi hay bán tháo, bấm để xem hồ sơ và tìm nguyên nhân.', k: l.k }));
     (S.brief && S.brief.tin_hieu || []).forEach((s) => {
       const k = SIG_KEY[s.nhom]; const p = k && BT.lastPrice(k); if (!p) return;
       const sup = nums(s.ho_tro), res = nums(s.khang_cu);
@@ -193,34 +201,10 @@
       const cb = mk('input'); cb.type = 'checkbox'; cb.checked = on;
       cb.onchange = () => { const d = store.get(key, []); const i = d.indexOf(it.id); if (cb.checked && i < 0) d.push(it.id); if (!cb.checked && i >= 0) d.splice(i, 1); store.set(key, d); l.classList.toggle('done', cb.checked); };
       const body = mk('div', 'ck-body'); body.append(mk('b', '', it.ico + ' ' + it.t), mk('span', '', it.s));
+      if (it.k) { const b = mk('button', 'ck-go', 'Xem →'); b.type = 'button'; b.onclick = (e) => { e.preventDefault(); BT.openAsset(it.k); }; body.appendChild(b); }
       l.append(cb, body); return l;
     }));
   }
-
-  // ---------- tin tức RSS ----------
-  const NG = [['all', 'Tất cả'], ['vn', 'Chứng khoán VN'], ['vang', 'Vàng'], ['tien', 'Lãi suất, tỷ giá'], ['my', 'Mỹ & thế giới'], ['crypto', 'Crypto']];
-  let rF = 'all', rN = 24;
-  function newsItem(n, q, small) {
-    const a = mk('article', 'nw' + (small ? ' small' : ''));
-    if (n.img && !small) { const im = mk('img'); im.src = n.img; im.alt = ''; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer'; im.onerror = () => im.remove(); a.appendChild(im); }
-    const b = mk('div', 'nw-body'); const h = link('', n.link, 'nw-t'); hl(h, n.title, q); b.appendChild(h);
-    if (n.desc && !small) { const p = mk('p'); hl(p, n.desc, q); b.appendChild(p); }
-    const m = mk('div', 'nw-meta'); m.append(mk('span', 'src-tag', n.src), mk('span', '', n.d ? ago(n.d) : ''));
-    (n.g || []).forEach((g) => { const x = NG.find((y) => y[0] === g); if (x) m.appendChild(mk('span', 'tag', x[1])); });
-    b.appendChild(m); a.appendChild(b); return a;
-  }
-  function renderFeed() {
-    const q = $('rss-q').value.trim().toLowerCase();
-    chips($('rss-filter'), NG.map(([v, l]) => [v, l + (v === 'all' ? '' : ' (' + S.rss.filter((n) => (n.g || []).includes(v)).length + ')')]), rF, (v) => { rF = v; rN = 24; renderFeed(); });
-    const list = S.rss.filter((n) => (rF === 'all' || (n.g || []).includes(rF)) && (!q || (n.title + ' ' + (n.desc || '')).toLowerCase().includes(q)));
-    if (!list.length) { empty($('feed'), q ? 'Không có tin nào có "' + q + '".' : 'Chưa có tin.'); $('rss-more').hidden = true; }
-    else { $('feed').replaceChildren(...list.slice(0, rN).map((n) => newsItem(n, q))); $('rss-more').hidden = list.length <= rN; }
-    const srcs = [...new Set(S.rss.map((n) => n.src))];
-    $('rss-sub').textContent = S.rss.length + ' tin mới từ ' + srcs.join(', ') + '. Bấm tiêu đề để đọc bài gốc.';
-    $('mini-news').replaceChildren(...S.rss.slice(0, 7).map((n) => newsItem(n, '', true)));
-  }
-  $('rss-q').addEventListener('input', () => { rN = 24; renderFeed(); });
-  $('rss-more').addEventListener('click', () => { rN += 24; renderFeed(); });
 
   // ---------- nhận định chi tiết ----------
   let sigF = 'all';
@@ -273,50 +257,6 @@
   const filterGroup = (id, fn) => $(id).addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; $(id).querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c === b)); fn(b.dataset.v); });
   filterGroup('sig-filter', (v) => { sigF = v; if (S.brief) renderSignals(); });
   filterGroup('why-filter', (v) => { whyF = v; if (S.brief) renderWhy(); });
-
-  // ---------- lịch sự kiện ----------
-  function renderEvents() {
-    const big = $('ev-big').checked;
-    const list = evList().filter((e) => !big || e.canh_bao);
-    if (!list.length) empty($('events'), 'Chưa có sự kiện.');
-    else $('events').replaceChildren(...list.map((e) => {
-      const past = e.d && +e.d < Date.now();
-      const it = mk('div', 'ev-item' + (e.canh_bao ? ' hot' : '') + (past ? ' qua' : ''));
-      const dbox = mk('div', 'ev-date'); dbox.append(mk('b', '', e.d ? fmtHM(e.d) : '—'), mk('small', '', e.d ? (THU_NGAN[vnParts(e.d).weekday] || '') + ' · ' + fmtDM(e.d) : ''));
-      const body = mk('div'); body.append(mk('div', 'ev-name', e.ten));
-      if (e.vi_sao) body.append(mk('div', 'ev-why', e.vi_sao));
-      if (e.d) { const cd = mk('div', 'ev-cd', until(e.d)); cd.dataset.t = +e.d; body.appendChild(cd); }
-      it.append(dbox, body);
-      if (e.d && !past) { const b = mk('button', 'ev-add', '📅'); b.type = 'button'; b.title = 'Thêm vào lịch'; b.setAttribute('aria-label', 'Thêm "' + e.ten + '" vào lịch'); b.onclick = () => ics([e]); it.appendChild(b); } else it.appendChild(mk('span'));
-      return it;
-    }));
-    const next = evList().find((e) => e.d && +e.d > Date.now() && e.canh_bao) || evList().find((e) => e.d && +e.d > Date.now());
-    $('countdown-box').hidden = !next;
-    if (next) { $('cd-name').textContent = next.ten; $('cd-when').textContent = (THU[vnParts(next.d).weekday] || '') + ', ' + fmtHM(next.d) + ' ngày ' + fmtD(next.d) + ' (giờ VN)'; $('cd-clock').dataset.t = +next.d; }
-    tickClock();
-  }
-  function tickClock() {
-    const el = $('cd-clock'); const t = +el.dataset.t; if (!t) return;
-    const s = Math.max(0, Math.round((t - Date.now()) / 1000));
-    const parts = [[Math.floor(s / 86400), 'ngày'], [Math.floor(s % 86400 / 3600), 'giờ'], [Math.floor(s % 3600 / 60), 'phút'], [s % 60, 'giây']];
-    if (el.children.length !== 4) el.replaceChildren(...parts.map(() => { const d = mk('div'); d.append(mk('b'), mk('small')); return d; }));
-    parts.forEach(([v, l], i) => { el.children[i].firstChild.textContent = String(v).padStart(2, '0'); el.children[i].lastChild.textContent = l; });
-    if (s === 0 && S.brief) renderEvents();
-  }
-  setInterval(tickClock, 1000);
-  setInterval(() => document.querySelectorAll('.ev-cd[data-t]').forEach((e) => { e.textContent = until(+e.dataset.t); }), 30000);
-  function ics(evs) {
-    const z = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-    const esc = (s) => String(s || '').replace(/[\\;,]/g, (c) => '\\' + c).replace(/\n/g, '\\n');
-    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//bantinkinhte//vi', 'CALSCALE:GREGORIAN'];
-    evs.filter((e) => e.d && +e.d > Date.now()).forEach((e, i) => lines.push('BEGIN:VEVENT', 'UID:' + (+e.d) + '-' + i + '@bantinkinhte.pages.dev', 'DTSTAMP:' + z(new Date()), 'DTSTART:' + z(e.d), 'DTEND:' + z(new Date(+e.d + 30 * 60000)), 'SUMMARY:' + esc(e.ten), 'DESCRIPTION:' + esc((e.vi_sao || '') + ' – bantinkinhte.pages.dev'), 'BEGIN:VALARM', 'TRIGGER:-PT15M', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(e.ten), 'END:VALARM', 'END:VEVENT'));
-    lines.push('END:VCALENDAR');
-    const a = mk('a'); a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar' })); a.download = evs.length > 1 ? 'lich-su-kien.ics' : 'su-kien.ics';
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    toast('Đã tạo file lịch, mở file để thêm vào ứng dụng Lịch.');
-  }
-  $('ev-big').addEventListener('change', () => S.brief && renderEvents());
-  $('ev-all').addEventListener('click', () => { const e = evList().filter((x) => x.d && +x.d > Date.now() && (!$('ev-big').checked || x.canh_bao)); if (e.length) ics(e); else toast('Không còn sự kiện sắp tới.'); });
 
   // ---------- sổ dự báo ----------
   let fcF = 'all', fcN = 10;
@@ -447,15 +387,15 @@
 
   // ---------- gắn sự kiện ----------
   BT.on('live', () => { renderTicker(); renderGroups(); renderChecklist(); if (S.brief) renderSignals(); });
+  BT.on('lich', renderChecklist);
   BT.on('hist', () => { renderGroups(); });
-  BT.on('rss', renderFeed);
-  BT.on('brief', () => { renderBrief(); renderGroups(); renderChecklist(); renderSignals(); renderWhy(); renderScenarios(); renderEvents(); });
+  BT.on('brief', () => { renderBrief(); renderGroups(); renderChecklist(); renderSignals(); renderWhy(); renderScenarios(); });
   BT.on('resize', () => { if (S.fc.length) renderForecasts(); if (S.news.length) renderMood(); });
   BT.on('theme', () => { renderGroups(); if (S.news.length) renderMood(); if (S.fc.length) renderForecasts(); });
 
-  // giá trực tiếp mỗi phút khi đang xem; tin mỗi 10 phút; kiểm tra bản tin mới mỗi 5 phút
+  // giá trực tiếp mỗi phút khi đang xem; lịch sự kiện mỗi 30 phút; kiểm tra bản tin mới mỗi 5 phút
   setInterval(() => { if (!document.hidden) loadLive(); }, 60000);
-  setInterval(() => { if (!document.hidden) loadNews(); }, 10 * 60000);
+  setInterval(() => { if (!document.hidden) loadLich(); }, 30 * 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && S.live && Date.now() - (S.live.t || 0) > 90000) loadLive(); });
   setInterval(async () => {
     try {
