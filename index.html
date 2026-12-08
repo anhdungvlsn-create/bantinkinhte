@@ -4,111 +4,146 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bản tin kinh tế</title>
-<meta name="description" content="Bản tin kinh tế mỗi sáng và tối: vàng, bạc, Bitcoin, VN-Index, chứng khoán Mỹ, AI/Nvidia, Fed. Đèn tín hiệu, kịch bản, biểu đồ, công cụ tính, lịch sự kiện, câu ôn và sổ chấm dự báo công khai.">
+<meta name="description" content="Mỗi ngày 1 phút: giá trực tiếp VN-Index, vàng SJC, USD, lãi suất, Bitcoin, chứng khoán Mỹ; đèn tín hiệu theo nhóm tài sản, việc cần để ý, tin tức, thống kê năm, chạy thử các phương pháp đầu tư nổi tiếng và bài học kinh tế.">
 <meta property="og:title" content="Bản tin kinh tế">
-<meta property="og:description" content="Vàng, Bitcoin, VN-Index, Mỹ & AI: tín hiệu, kịch bản và dự báo có chấm điểm công khai.">
-<meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f6e6a'/><path d='M18 70 L40 48 L56 60 L82 30' stroke='white' stroke-width='9' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<meta property="og:description" content="Giá trực tiếp, đèn tín hiệu, tin tức, thống kê năm và chạy thử phương pháp đầu tư nổi tiếng.">
+<meta name="theme-color" content="#0b0e14">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='26' fill='%23101826'/><path d='M18 70 L40 48 L56 60 L82 30' stroke='%2334d399' stroke-width='10' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=4">
 <script>try { const t = localStorage.getItem('bt.theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
-<div class="progress" id="progress"></div>
-
 <header class="topbar">
   <div class="topbar-in">
-    <a class="logo" href="#dau-trang" aria-label="Về đầu trang"><span class="logo-mark" aria-hidden="true"></span><span>Bản tin kinh tế</span></a>
-    <nav class="nav" id="nav" aria-label="Mục lục">
-      <a href="#tong-quan">Bảng giá</a><a href="#tin-hieu">Tín hiệu</a><a href="#vi-sao">Vì sao</a><a href="#kich-ban">Kịch bản</a><a href="#bieu-do">Biểu đồ</a><a href="#ma-theo-doi">Cổ phiếu</a><a href="#cong-cu">Công cụ</a><a href="#lich-su-kien">Lịch</a><a href="#on-tap">Ôn tập</a><a href="#thanh-tich">Dự báo</a><a href="#luu-tru">Lưu trữ</a><a href="#tu-dien">Từ điển</a>
+    <a class="logo" href="#hom-nay" aria-label="Về trang Hôm nay"><span class="logo-mark" aria-hidden="true"></span><span>Bản tin<b> kinh tế</b></span></a>
+    <nav class="tabs" id="tabs" aria-label="Các trang">
+      <a href="#hom-nay" data-v="hom-nay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Hôm nay</span></a>
+      <a href="#thi-truong" data-v="thi-truong"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-5 4 4 8-9M14 7h6v6"/></svg><span>Thị trường</span></a>
+      <a href="#chien-luoc" data-v="chien-luoc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6 6 .9-4.5 4.3 1 6.3L12 16.6 6.5 19.5l1-6.3L3 8.9 9 8z"/></svg><span>Chiến lược</span></a>
+      <a href="#tin-tuc" data-v="tin-tuc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5"/></svg><span>Tin tức</span></a>
+      <a href="#hoc" data-v="hoc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8l10-4 10 4-10 4zM6 10v5c3 2 9 2 12 0v-5"/></svg><span>Học</span></a>
     </nav>
     <div class="actions">
-      <span class="fresh" id="fresh" title="Lần tải dữ liệu gần nhất">—</span>
+      <span class="live-dot" id="live-dot" title="Trạng thái giá trực tiếp"><i></i><span id="live-txt">Đang tải</span></span>
       <button class="icon-btn" id="btn-refresh" type="button" title="Tải lại dữ liệu" aria-label="Tải lại dữ liệu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg></button>
-      <button class="icon-btn" id="btn-share" type="button" title="Chia sẻ bản tin" aria-label="Chia sẻ bản tin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
-      <button class="icon-btn" id="btn-theme" type="button" title="Đổi giao diện sáng/tối" aria-label="Đổi giao diện sáng/tối"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+      <button class="icon-btn" id="btn-share" type="button" title="Chia sẻ" aria-label="Chia sẻ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+      <button class="icon-btn" id="btn-theme" type="button" title="Đổi nền sáng/tối" aria-label="Đổi nền sáng/tối"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
     </div>
   </div>
-  <div class="ticker" id="ticker" aria-label="Bảng giá chạy"><div class="ticker-track" id="ticker-track"></div></div>
+  <div class="ticker" aria-label="Bảng giá chạy"><div class="ticker-track" id="ticker-track"></div></div>
 </header>
 
-<main class="wrap" id="dau-trang">
-  <section class="hero">
-    <div class="hero-main">
-      <div class="eyebrow"><span class="pill" id="lead-session">Bản tin</span><span id="lead-time">Đang tải…</span><span class="ago" id="lead-ago"></span></div>
+<main class="wrap">
+
+<!-- ============ HÔM NAY ============ -->
+<section class="view" id="v-hom-nay" data-v="hom-nay">
+  <div class="hero">
+    <div class="hero-card">
+      <div class="hello" id="hello">Xin chào</div>
+      <div class="eyebrow"><span class="pill" id="lead-session">Bản tin</span><span id="lead-time">Đang tải…</span><span id="lead-ago"></span></div>
       <h1 class="lead" id="lead"><span class="sk sk-line"></span><span class="sk sk-line short"></span></h1>
-      <ol class="points" id="points"></ol>
+      <div class="one-min"><span class="label">Đọc 1 phút</span><ol class="points" id="points"></ol></div>
       <p class="disclaimer">Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
     </div>
     <aside class="hero-side">
-      <div class="panel mood">
+      <div class="card mood">
         <div class="label">Tâm lý thị trường</div>
         <div class="gauge" id="gauge"></div>
         <div class="mood-text" id="mood-text">—</div>
-        <div class="lights-sum" id="lights-sum"></div>
       </div>
-      <div class="panel countdown" id="countdown-box">
+      <div class="card countdown" id="countdown-box" hidden>
         <div class="label">Sự kiện lớn tiếp theo</div>
         <div class="cd-name" id="cd-name">—</div>
         <div class="cd-clock" id="cd-clock" aria-live="off"></div>
         <div class="cd-when" id="cd-when"></div>
       </div>
     </aside>
-  </section>
+  </div>
 
-  <section id="tong-quan" class="sec">
-    <div class="sec-head"><div><span class="num-tag">01</span><h2>Bảng giá nhanh</h2></div><p class="sub">Giá mới nhất trong sổ. Bấm ☆ để ghim tài sản bạn quan tâm lên đầu. Bấm vào ô để xem biểu đồ.</p></div>
-    <div class="tiles" id="tiles"></div>
-  </section>
+  <div class="block">
+    <div class="block-head"><h2>Đèn hôm nay theo nhóm tài sản</h2><p class="sub">Kết hợp nhận định của bản tin với xu hướng giá thật (so với đường trung bình 20 và 50 phiên). Không phải lời khuyên mua bán.</p></div>
+    <div class="groups" id="groups"></div>
+  </div>
 
-  <section id="tin-hieu" class="sec">
-    <div class="sec-head"><div><span class="num-tag">02</span><h2>Đèn tín hiệu từng tài sản</h2></div><p class="sub">Nhận định ngắn hạn (1–2 tuần), không phải lời khuyên mua bán.</p></div>
-    <div class="chips" id="sig-filter" role="group" aria-label="Lọc theo đèn">
-      <button type="button" class="chip on" data-v="all">Tất cả</button><button type="button" class="chip" data-v="do"><i class="dot do"></i>Rủi ro cao</button><button type="button" class="chip" data-v="vang"><i class="dot vang"></i>Thận trọng</button><button type="button" class="chip" data-v="xanh"><i class="dot xanh"></i>Thuận lợi</button>
+  <div class="duo">
+    <div class="block">
+      <div class="block-head"><h2>Việc cần để ý hôm nay</h2><p class="sub">Tự tạo từ lịch sự kiện, giá trực tiếp và mốc giá của bản tin. Đánh dấu ✓ khi đã xem, trang nhớ trong ngày.</p></div>
+      <div class="checklist" id="checklist"></div>
     </div>
-    <div class="grid" id="signals"></div>
-  </section>
-
-  <section id="vi-sao" class="sec">
-    <div class="sec-head"><div><span class="num-tag">03</span><h2>Vì sao, và ảnh hưởng thế nào</h2></div><p class="sub">Mỗi tin được gắn chiều tác động lên giá tài sản liên quan.</p></div>
-    <div class="chips" id="why-filter" role="group" aria-label="Lọc theo chiều tác động">
-      <button type="button" class="chip on" data-v="all">Tất cả</button><button type="button" class="chip" data-v="giam">↓ Bất lợi</button><button type="button" class="chip" data-v="tang">↑ Có lợi</button><button type="button" class="chip" data-v="trung_tinh">↔ Trung tính</button>
+    <div class="block">
+      <div class="block-head row"><h2>Tin mới nhất</h2><a class="more-link" href="#tin-tuc">Tất cả tin →</a></div>
+      <div class="mini-news" id="mini-news"></div>
     </div>
-    <div class="why" id="why"></div>
-  </section>
+  </div>
 
-  <section id="kich-ban" class="sec">
-    <div class="sec-head"><div><span class="num-tag">04</span><h2>Kịch bản 1–2 tuần tới</h2></div><p class="sub">Xác suất là ước tính của bản tin. Độ tin cậy được chấm công khai ở mục Dự báo.</p></div>
-    <div class="stack" id="sc-stack"></div>
-    <div class="sc" id="scenarios"></div>
-  </section>
+  <div class="block">
+    <div class="block-head row"><h2>Lịch sự kiện (giờ Việt Nam)</h2>
+      <div class="ev-tools"><label class="switch"><input type="checkbox" id="ev-big"> Chỉ sự kiện lớn</label><button type="button" class="btn ghost" id="ev-all">📅 Thêm tất cả vào lịch</button></div></div>
+    <div class="ev" id="events"></div>
+  </div>
+</section>
 
-  <section id="bieu-do" class="sec">
-    <div class="sec-head"><div><span class="num-tag">05</span><h2>Biểu đồ giá</h2></div><p class="sub">Mỗi điểm là một lần bản tin ghi giá vào sổ. Chế độ "So sánh" đưa các tài sản về cùng mốc 0% để thấy cái nào tăng/giảm mạnh hơn.</p></div>
-    <div class="panel chart-panel">
+<!-- ============ THỊ TRƯỜNG ============ -->
+<section class="view" id="v-thi-truong" data-v="thi-truong" hidden>
+  <div class="block">
+    <div class="block-head"><h2>Bảng giá trực tiếp</h2><p class="sub">Tự cập nhật mỗi phút. "Từ đầu năm" và "1 năm" tính theo giá đóng cửa. Bấm một dòng để xem biểu đồ.</p></div>
+    <div class="board" id="board"></div>
+  </div>
+
+  <div class="block" id="chart-block">
+    <div class="block-head"><h2>Biểu đồ</h2><p class="sub">"So sánh %" đưa các tài sản về cùng mốc 0% để thấy cái nào tăng, giảm mạnh hơn.</p></div>
+    <div class="card">
       <div class="chart-tools">
-        <div class="seg" id="ch-mode" role="group" aria-label="Chế độ biểu đồ"><button type="button" class="on" data-v="gia">Giá</button><button type="button" data-v="ss">So sánh %</button></div>
-        <div class="seg" id="ch-range" role="group" aria-label="Khoảng thời gian"><button type="button" data-v="7">7N</button><button type="button" class="on" data-v="30">30N</button><button type="button" data-v="90">90N</button><button type="button" data-v="0">Tất cả</button></div>
+        <div class="seg" id="ch-mode" role="group" aria-label="Chế độ"><button type="button" class="on" data-v="gia">Giá</button><button type="button" data-v="ss">So sánh %</button></div>
+        <div class="seg" id="ch-range" role="group" aria-label="Khoảng thời gian"><button type="button" data-v="30">1T</button><button type="button" data-v="91">3T</button><button type="button" data-v="ytd" class="on">Năm nay</button><button type="button" data-v="365">1N</button><button type="button" data-v="1095">3N</button><button type="button" data-v="1826">5N</button></div>
       </div>
       <div class="chips small" id="ch-assets" role="group" aria-label="Chọn tài sản"></div>
       <div class="stats" id="ch-stats"></div>
       <div class="chart big-chart" id="ch-main"></div>
     </div>
-  </section>
+  </div>
 
-  <section id="ma-theo-doi" class="sec">
-    <div class="sec-head"><div><span class="num-tag">06</span><h2>Cổ phiếu trụ cần theo dõi</h2></div><p class="sub">Giá đơn vị đồng. Bấm tiêu đề cột để sắp xếp. Dòng mờ là phiên đó chưa có số liệu đáng tin.</p></div>
-    <div class="chips small" id="watch-filter" role="group" aria-label="Lọc theo nhóm ngành"></div>
-    <div class="panel tablewrap"><table class="tbl" id="watch-tbl"><thead><tr><th data-k="ma" class="sortable">Mã</th><th data-k="nhom" class="sortable">Nhóm</th><th data-k="gia" class="num sortable">Giá</th><th data-k="thay_doi" class="num sortable">Thay đổi</th><th>Ghi chú</th></tr></thead><tbody id="watch"></tbody></table></div>
-  </section>
+  <div class="block">
+    <div class="block-head"><h2 id="ytd-title">Năm nay đến hôm nay</h2><p class="sub">Lời/lỗ từ phiên đầu năm. Bật "Quy ra VND" để thấy người Việt cầm tài sản USD thực sự lời bao nhiêu (đã tính biến động tỷ giá).</p></div>
+    <div class="card">
+      <div class="chart-tools"><label class="switch"><input type="checkbox" id="ytd-vnd" checked> Quy ra VND</label><span class="note" id="ytd-note"></span></div>
+      <div class="ytd-bars" id="ytd-bars"></div>
+    </div>
+    <div class="card tablewrap"><table class="tbl" id="ytd-tbl"><thead><tr><th>Tài sản</th><th class="num">Năm nay</th><th class="num">Sụt giảm lớn nhất</th><th class="num">Biến động/năm</th><th class="num">Tháng tốt nhất</th><th class="num">Tháng tệ nhất</th><th class="num">Cách đỉnh năm</th></tr></thead><tbody id="ytd-body"></tbody></table></div>
+    <h3>Lời/lỗ từng tháng</h3>
+    <div class="card tablewrap"><div class="heat" id="heat"></div></div>
+  </div>
 
-  <section id="cong-cu" class="sec">
-    <div class="sec-head"><div><span class="num-tag">07</span><h2>Công cụ tính nhanh</h2></div><p class="sub">Số mặc định lấy từ giá mới nhất trong sổ, bạn có thể sửa tùy ý.</p></div>
+  <div class="duo">
+    <div class="block">
+      <div class="block-head"><h2>Thị trường Việt Nam</h2><p class="sub" id="vn-sub">Độ rộng và khối ngoại sàn HOSE.</p></div>
+      <div class="card" id="vn-breadth"></div>
+    </div>
+    <div class="block">
+      <div class="block-head"><h2>Vàng trong nước</h2><p class="sub">Giá mua vào – bán ra tại TP.HCM (PNJ) và chênh lệch với vàng thế giới quy đổi.</p></div>
+      <div class="card" id="gold-box"></div>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-head"><h2>Rổ VN30 trực tiếp</h2><p class="sub">30 cổ phiếu lớn nhất sàn HOSE. ★ là mã bản tin đang theo dõi. Tím = tăng trần, xanh lam = giảm sàn. Bấm tiêu đề cột để sắp xếp.</p></div>
+    <div class="chips small" id="vn30-filter"></div>
+    <div class="card tablewrap"><table class="tbl" id="vn30-tbl"><thead><tr><th data-k="ma" class="sortable">Mã</th><th data-k="gia" class="num sortable">Giá</th><th data-k="chg" class="num sortable">%</th><th data-k="gt" class="num sortable">Giá trị GD</th><th data-k="nn" class="num sortable">Khối ngoại ròng</th><th>Ghi chú bản tin</th></tr></thead><tbody id="vn30"></tbody></table></div>
+  </div>
+
+  <div class="block">
+    <div class="block-head"><h2>Lãi suất tiết kiệm online</h2><p class="sub">%/năm, cập nhật từ CafeF. Bấm tiêu đề kỳ hạn để sắp xếp ngân hàng cao nhất lên đầu.</p></div>
+    <div class="rate-sum" id="rate-sum"></div>
+    <div class="card tablewrap"><table class="tbl" id="rate-tbl"><thead><tr id="rate-head"></tr></thead><tbody id="rates"></tbody></table></div>
+  </div>
+
+  <div class="block">
+    <div class="block-head"><h2>Công cụ tính nhanh</h2><p class="sub">Số mặc định lấy từ giá trực tiếp, bạn có thể sửa.</p></div>
     <div class="tools">
-      <div class="panel tool">
+      <div class="card tool">
         <h3>Vàng SJC đắt hơn thế giới bao nhiêu?</h3>
         <label>Vàng thế giới (USD/oz)<input type="number" id="t-xau" step="any" inputmode="decimal"></label>
         <label>Tỷ giá USD/VND<input type="number" id="t-fx" step="any" inputmode="decimal"></label>
@@ -116,88 +151,147 @@
         <div class="result" id="t-gold-out"></div>
         <p class="note">1 lượng = 37,5 g = 1,2057 oz. Chưa tính thuế, phí gia công.</p>
       </div>
-      <div class="panel tool">
-        <h3>Nếu tôi đã đầu tư…</h3>
-        <label>Tài sản<select id="t-asset"></select></label>
-        <label>Mua vào ngày<select id="t-date"></select></label>
-        <label>Số tiền (triệu đồng)<input type="number" id="t-amt" value="10" step="any" inputmode="decimal"></label>
-        <div class="result" id="t-what-out"></div>
-        <p class="note">Tính theo giá trong sổ, bỏ qua tỷ giá, phí và thuế. Quá khứ không đảm bảo tương lai.</p>
+      <div class="card tool">
+        <h3>Gửi tiết kiệm được bao nhiêu?</h3>
+        <label>Số tiền (triệu đồng)<input type="number" id="t-dep" value="100" step="any" inputmode="decimal"></label>
+        <label>Kỳ hạn<select id="t-term"><option value="1">1 tháng</option><option value="3">3 tháng</option><option value="6">6 tháng</option><option value="12" selected>12 tháng</option><option value="24">24 tháng</option></select></label>
+        <label>Lãi suất (%/năm)<input type="number" id="t-rate" step="any" inputmode="decimal"></label>
+        <div class="result" id="t-dep-out"></div>
+        <p class="note">Mặc định lấy lãi cao nhất của kỳ hạn đó trong bảng trên. Lãi đơn, nhận cuối kỳ.</p>
       </div>
-      <div class="panel tool">
+      <div class="card tool">
         <h3>Đổi tiền USD ⇄ VND</h3>
         <label>USD<input type="number" id="t-usd" value="100" step="any" inputmode="decimal"></label>
         <label>VND<input type="number" id="t-vnd" step="any" inputmode="decimal"></label>
         <div class="result" id="t-fx-out"></div>
-        <p class="note">Theo tỷ giá bán ra ở ô bên cạnh.</p>
+        <p class="note">Theo giá bán ra USD của Vietcombank (ô tỷ giá bên cạnh).</p>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section id="lich-su-kien" class="sec">
-    <div class="sec-head"><div><span class="num-tag">08</span><h2>Lịch sự kiện (giờ Việt Nam)</h2></div><p class="sub">Đếm ngược theo thời gian thực. Bấm 📅 để thêm sự kiện vào lịch điện thoại.</p></div>
-    <div class="ev-tools"><label class="switch"><input type="checkbox" id="ev-big"> Chỉ sự kiện lớn</label><button type="button" class="btn ghost" id="ev-all">📅 Thêm tất cả vào lịch</button></div>
-    <div class="ev" id="events"></div>
-  </section>
+<!-- ============ CHIẾN LƯỢC ============ -->
+<section class="view" id="v-chien-luoc" data-v="chien-luoc" hidden>
+  <div class="block">
+    <div class="block-head"><h2>Phương pháp đầu tư nổi tiếng: chạy thử trên giá thật</h2><p class="sub">Chọn tài sản, khoảng thời gian và số vốn. Trang mô phỏng từng phương pháp trên giá đóng cửa thật, tính bằng VND (tài sản USD quy đổi theo tỷ giá từng ngày), có tính phí giao dịch. Tiền chưa đầu tư được tính lãi tiết kiệm.</p></div>
+    <div class="card bt-form">
+      <label>Tài sản<select id="bt-asset"></select></label>
+      <label>Khoảng thời gian<select id="bt-period"><option value="ytd">Từ đầu năm nay</option><option value="1">1 năm qua</option><option value="3" selected>3 năm qua</option><option value="5">5 năm qua</option></select></label>
+      <label>Vốn (triệu đồng)<input type="number" id="bt-cap" value="100" min="1" step="any" inputmode="decimal"></label>
+      <label>Lãi tiết kiệm (%/năm)<input type="number" id="bt-rate" step="any" inputmode="decimal"></label>
+      <label>Phí mỗi lần mua/bán (%)<input type="number" id="bt-fee" value="0.15" step="any" inputmode="decimal"></label>
+    </div>
+    <div class="bt-win" id="bt-win"></div>
+    <div class="card">
+      <div class="legend" id="bt-legend"></div>
+      <div class="chart big-chart" id="bt-chart"></div>
+    </div>
+    <div class="card tablewrap"><table class="tbl" id="bt-tbl"><thead><tr><th>Phương pháp</th><th class="num">Tiền cuối kỳ</th><th class="num">Lời/lỗ</th><th class="num">%/năm</th><th class="num">Sụt giảm lớn nhất</th><th class="num">Số lần mua/bán</th><th class="num">Thời gian cầm tài sản</th></tr></thead><tbody id="bt-body"></tbody></table></div>
+    <p class="note">Kết quả quá khứ không đảm bảo tương lai. Chưa tính thuế, chênh lệch giá mua–bán thực tế và tâm lý khi thị trường biến động. Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
+  </div>
+  <div class="block">
+    <div class="block-head"><h2>Hiểu từng phương pháp</h2><p class="sub">Ai nghĩ ra, quy tắc cụ thể, điểm mạnh, điểm yếu và hợp với ai.</p></div>
+    <div class="methods" id="methods"></div>
+  </div>
+</section>
 
-  <section id="on-tap" class="sec">
-    <div class="sec-head"><div><span class="num-tag">09</span><h2>5 câu ôn hôm nay</h2></div><p class="sub">Chọn đáp án để xem giải thích. Kết quả được lưu trên máy bạn.</p></div>
-    <div class="quiz-bar"><div class="qprog"><span id="q-prog"></span></div><span id="q-score">—</span><button type="button" class="btn ghost" id="q-reset">Làm lại</button></div>
-    <div class="quiz" id="quiz"></div>
-  </section>
+<!-- ============ TIN TỨC ============ -->
+<section class="view" id="v-tin-tuc" data-v="tin-tuc" hidden>
+  <div class="block">
+    <div class="block-head"><h2>Tin tức trực tiếp</h2><p class="sub" id="rss-sub">Tin mới từ VnExpress, CafeF, VnEconomy, Vietstock, Tuổi Trẻ. Bấm tiêu đề để đọc bài gốc.</p></div>
+    <div class="news-tools"><input type="search" id="rss-q" placeholder="Tìm tin, ví dụ: lãi suất, VCB, Fed…" aria-label="Tìm tin"><div class="chips small" id="rss-filter"></div></div>
+    <div class="feed" id="feed"></div>
+    <button type="button" class="btn ghost more" id="rss-more" hidden>Xem thêm tin</button>
+  </div>
 
-  <section id="thanh-tich" class="sec">
-    <div class="sec-head"><div><span class="num-tag">10</span><h2>Sổ chấm dự báo công khai</h2></div><p class="sub">Mọi dự báo có ngưỡng số và hạn kiểm tra, được chấm Đúng/Sai khi đến hạn. Brier: 0 là hoàn hảo, 0,25 tương đương đoán mò 50/50.</p></div>
+  <div class="block">
+    <div class="block-head"><h2>Nhận định chi tiết của bản tin</h2><p class="sub">Đèn tín hiệu từng tài sản với mốc hỗ trợ, kháng cự và điều kiện đổi nhận định (1–2 tuần).</p></div>
+    <div class="chips" id="sig-filter" role="group" aria-label="Lọc theo đèn"><button type="button" class="chip on" data-v="all">Tất cả</button><button type="button" class="chip" data-v="do"><i class="dot do"></i>Rủi ro cao</button><button type="button" class="chip" data-v="vang"><i class="dot vang"></i>Thận trọng</button><button type="button" class="chip" data-v="xanh"><i class="dot xanh"></i>Thuận lợi</button></div>
+    <div class="grid" id="signals"></div>
+  </div>
+
+  <div class="block">
+    <div class="block-head"><h2>Vì sao, và ảnh hưởng thế nào</h2></div>
+    <div class="chips" id="why-filter" role="group" aria-label="Lọc theo chiều tác động"><button type="button" class="chip on" data-v="all">Tất cả</button><button type="button" class="chip" data-v="giam">↓ Bất lợi</button><button type="button" class="chip" data-v="tang">↑ Có lợi</button><button type="button" class="chip" data-v="trung_tinh">↔ Trung tính</button></div>
+    <div class="why" id="why"></div>
+  </div>
+
+  <div class="block">
+    <div class="block-head"><h2>Kịch bản 1–2 tuần tới</h2><p class="sub">Xác suất là ước tính của bản tin, được chấm công khai ở sổ dự báo bên dưới.</p></div>
+    <div class="stack" id="sc-stack"></div>
+    <div class="sc" id="scenarios"></div>
+  </div>
+
+  <div class="block">
+    <div class="block-head"><h2>Sổ chấm dự báo công khai</h2><p class="sub">Mọi dự báo có ngưỡng số và hạn kiểm tra, được chấm Đúng/Sai khi đến hạn. Brier: 0 là hoàn hảo, 0,25 tương đương đoán mò.</p></div>
     <div class="cards">
-      <div class="panel kpi"><div class="label">Tỷ lệ đúng</div><div class="big" id="k-rate">—</div><div class="note" id="k-rate-note">—</div></div>
-      <div class="panel kpi"><div class="label">Điểm Brier trung bình</div><div class="big" id="k-brier">—</div><div class="note" id="k-brier-note">Càng thấp càng tốt</div></div>
-      <div class="panel kpi"><div class="label">Đang chờ chấm</div><div class="big" id="k-wait">—</div><div class="note" id="k-wait-note">Chấm khi đến hạn</div></div>
+      <div class="card kpi"><div class="label">Tỷ lệ đúng</div><div class="big" id="k-rate">—</div><div class="note" id="k-rate-note">—</div></div>
+      <div class="card kpi"><div class="label">Điểm Brier trung bình</div><div class="big" id="k-brier">—</div><div class="note" id="k-brier-note">Càng thấp càng tốt</div></div>
+      <div class="card kpi"><div class="label">Đang chờ chấm</div><div class="big" id="k-wait">—</div><div class="note" id="k-wait-note">Chấm khi đến hạn</div></div>
     </div>
     <div class="two">
-      <div class="panel">
-        <h3>Độ chính xác theo thời gian</h3>
-        <div class="legend"><span><i class="c1"></i>Tỷ lệ đúng tích lũy</span><span><i class="c2"></i>Brier tích lũy</span></div>
-        <div class="chart" id="track"></div>
-      </div>
-      <div class="panel">
-        <h3>Theo từng tài sản</h3>
-        <div class="by-asset" id="by-asset"></div>
-        <h3>Chuỗi kết quả</h3>
-        <div class="streak" id="streak"></div>
-      </div>
+      <div class="card"><h3>Độ chính xác theo thời gian</h3><div class="legend"><span><i class="c1"></i>Tỷ lệ đúng tích lũy</span><span><i class="c2"></i>Brier tích lũy</span></div><div class="chart" id="track"></div></div>
+      <div class="card"><h3>Theo từng tài sản</h3><div class="by-asset" id="by-asset"></div><h3>Chuỗi kết quả</h3><div class="streak" id="streak"></div></div>
     </div>
     <h3>Đang chờ chấm</h3>
     <div class="pend" id="pending"></div>
     <h3>Đã chấm</h3>
     <div class="chips small" id="fc-filter" role="group" aria-label="Lọc dự báo theo tài sản"></div>
-    <div class="panel tablewrap"><table class="tbl"><thead><tr><th>Ngày chấm</th><th>Dự báo</th><th class="num">Xác suất</th><th>Kết quả</th></tr></thead><tbody id="graded"></tbody></table></div>
+    <div class="card tablewrap"><table class="tbl"><thead><tr><th>Ngày chấm</th><th>Dự báo</th><th class="num">Xác suất</th><th>Kết quả</th></tr></thead><tbody id="graded"></tbody></table></div>
     <button type="button" class="btn ghost more" id="fc-more" hidden>Xem thêm</button>
-  </section>
+  </div>
 
-  <section id="luu-tru" class="sec">
-    <div class="sec-head"><div><span class="num-tag">11</span><h2>Tâm lý và các bản tin trước</h2></div><p class="sub">Mỗi cột là điểm tâm lý của một bản tin, từ −2 (rất tiêu cực) đến +2 (rất tích cực). Bấm cột để xem bản tin đó.</p></div>
-    <div class="panel"><div class="chart" id="mood-chart"></div></div>
+  <div class="block">
+    <div class="block-head"><h2>Tâm lý và các bản tin trước</h2><p class="sub">Mỗi cột là điểm tâm lý một bản tin, từ −2 đến +2. Bấm cột để xem bản tin đó.</p></div>
+    <div class="card"><div class="chart" id="mood-chart"></div></div>
     <div class="arch-tools"><input type="search" id="arch-q" placeholder="Tìm trong bản tin cũ, ví dụ: Fed, vàng, VIC…" aria-label="Tìm trong bản tin cũ"><div class="chips small" id="arch-filter" role="group" aria-label="Lọc theo tâm lý"></div></div>
     <div class="news" id="archive"></div>
-  </section>
+  </div>
+  <div class="src-box"><h3>Nguồn của bản tin mới nhất</h3><div class="src" id="sources"></div></div>
+</section>
 
-  <section id="tu-dien" class="sec">
-    <div class="sec-head"><div><span class="num-tag">12</span><h2>Từ điển cho người mới</h2></div><p class="sub">Những khái niệm hay gặp trong bản tin, giải thích bằng lời thường.</p></div>
+<!-- ============ HỌC ============ -->
+<section class="view" id="v-hoc" data-v="hoc" hidden>
+  <div class="block">
+    <div class="block-head"><h2>Bài học 1 phút hôm nay</h2><p class="sub">Chọn theo tin của ngày, kèm ví dụ bằng số liệu thật đang diễn ra.</p></div>
+    <div class="lesson" id="lesson"></div>
+    <div class="chips small" id="lesson-list"></div>
+  </div>
+
+  <div class="block">
+    <div class="block-head"><h2>Sơ đồ nhân quả: tin này ảnh hưởng tới đâu?</h2><p class="sub">Chọn một tình huống để xem tác động lan qua các thị trường theo từng bước. Bấm vào một ô để xem nó chịu ảnh hưởng từ đâu. Con số nhỏ trong ô là biến động thật hôm nay.</p></div>
+    <div class="chips" id="cz-shock"></div>
+    <div class="cz-wrap"><div class="card cz-graph" id="cz-graph"></div><div class="card cz-steps" id="cz-steps"></div></div>
+    <p class="note">Đây là xu hướng thường gặp trong sách giáo khoa. Thực tế giá còn phụ thuộc vào việc tin đã được dự đoán trước hay chưa.</p>
+  </div>
+
+  <div class="block">
+    <div class="block-head"><h2>5 câu ôn hôm nay</h2><p class="sub">Chọn đáp án để xem giải thích. Kết quả được lưu trên máy bạn.</p></div>
+    <div class="quiz-bar"><div class="qprog"><span id="q-prog"></span></div><span id="q-score">—</span><button type="button" class="btn ghost" id="q-reset">Làm lại</button></div>
+    <div class="quiz" id="quiz"></div>
+  </div>
+
+  <div class="block">
+    <div class="block-head"><h2>Từ điển cho người mới</h2></div>
     <input type="search" id="gl-q" placeholder="Tìm thuật ngữ…" aria-label="Tìm thuật ngữ">
     <div class="gloss" id="gloss"></div>
-  </section>
+  </div>
+</section>
 
-  <footer class="foot">
-    <h2>Nguồn của bản tin mới nhất</h2>
-    <div class="src" id="sources"></div>
-    <p class="note">Bản tin do AI tổng hợp từ báo chí và dữ liệu thị trường công khai, cập nhật khoảng 6h30, trưa và 20h45 mỗi ngày. Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
-  </footer>
+<footer class="foot">
+  <p>Giá trực tiếp: Yahoo Finance, SSI iBoard, VNDirect, PNJ, Vietcombank, CafeF. Tin: VnExpress, CafeF, VnEconomy, Vietstock, Tuổi Trẻ. Bản tin do AI tổng hợp, cập nhật khoảng 6h30, trưa và 20h45 mỗi ngày.</p>
+  <p><b>Thông tin tham khảo, không phải khuyến nghị đầu tư.</b></p>
+</footer>
 </main>
 
 <button class="to-top" id="to-top" type="button" aria-label="Lên đầu trang" hidden>↑</button>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-<script src="app.js?v=2"></script>
+<script src="core.js?v=4"></script>
+<script src="market.js?v=4"></script>
+<script src="strategy.js?v=4"></script>
+<script src="learn.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
