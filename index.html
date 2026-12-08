@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bản tin kinh tế</title>
+<meta name="description" content="Bản tin kinh tế mỗi sáng và tối: vàng, bạc, Bitcoin, VN-Index, chứng khoán Mỹ, AI/Nvidia, Fed. Đèn tín hiệu, kịch bản, lịch sự kiện, câu ôn và sổ chấm dự báo công khai.">
+<meta property="og:title" content="Bản tin kinh tế">
+<meta property="og:description" content="Vàng, Bitcoin, VN-Index, Mỹ & AI: tín hiệu, kịch bản và dự báo có chấm điểm công khai.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Lora:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top" id="tieu-de">
+    <div class="brand">📈 Bản tin kinh tế</div>
+    <h1 class="lead" id="lead"><span class="sk">Đang tải bản tin…</span></h1>
+    <p class="meta"><span id="lead-time">—</span> · Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
+    <nav class="nav" aria-label="Mục lục">
+      <a href="#tin-hieu">Tín hiệu</a><a href="#vi-sao">Vì sao</a><a href="#kich-ban">Kịch bản</a><a href="#ma-theo-doi">Mã theo dõi</a><a href="#gia-30-ngay">Giá 30 ngày</a><a href="#lich-su-kien">Lịch</a><a href="#on-tap">5 câu ôn</a><a href="#thanh-tich">Dự báo</a><a href="#luu-tru">Lưu trữ</a>
+    </nav>
+  </header>
+
+  <section class="card" id="ba-diem">
+    <h2>3 điều quan trọng nhất</h2>
+    <ol class="points" id="points"></ol>
+  </section>
+
+  <section id="tin-hieu">
+    <h2>Đèn tín hiệu từng tài sản</h2>
+    <p class="sub">🟢 thuận lợi · 🟡 thận trọng, chờ xác nhận · 🔴 rủi ro cao. Nhận định ngắn hạn (1–2 tuần), không phải lời khuyên mua bán.</p>
+    <div class="grid" id="signals"></div>
+  </section>
+
+  <section id="vi-sao">
+    <h2>Vì sao, và ảnh hưởng thế nào</h2>
+    <p class="sub">Viền đỏ: bất lợi cho giá tài sản liên quan · xanh: có lợi · vàng: trung tính.</p>
+    <div class="why" id="why"></div>
+  </section>
+
+  <section id="kich-ban">
+    <h2>Kịch bản 1–2 tuần tới</h2>
+    <p class="sub">Xác suất là ước tính của bản tin. Độ tin cậy được chấm công khai ở mục Dự báo.</p>
+    <div class="sc" id="scenarios"></div>
+  </section>
+
+  <section id="ma-theo-doi">
+    <h2>Mã theo dõi (cổ phiếu trụ, trọng số lớn)</h2>
+    <p class="sub">Giá đơn vị đồng. Ô trống là phiên đó chưa có số liệu đáng tin.</p>
+    <div class="tablewrap"><table class="tbl"><thead><tr><th>Mã</th><th>Nhóm</th><th class="num">Giá</th><th class="num">Thay đổi</th><th>Ghi chú</th></tr></thead><tbody id="watch"></tbody></table></div>
+  </section>
+
+  <section id="gia-30-ngay">
+    <h2>Giá 30 ngày gần nhất</h2>
+    <p class="sub">Mỗi chấm là một lần bản tin ghi giá vào sổ.</p>
+    <div class="minis" id="minis"></div>
+  </section>
+
+  <section id="lich-su-kien">
+    <h2>Lịch sự kiện (giờ Việt Nam)</h2>
+    <div class="ev" id="events"></div>
+  </section>
+
+  <section id="on-tap">
+    <h2>5 câu ôn hôm nay</h2>
+    <p class="sub">Bấm chọn đáp án để xem giải thích.</p>
+    <div class="quiz" id="quiz"></div>
+  </section>
+
+  <section id="thanh-tich">
+    <h2>Sổ chấm dự báo công khai</h2>
+    <p class="sub">Mọi dự báo đều có ngưỡng số và hạn kiểm tra, được chấm Đúng/Sai khi đến hạn. Brier: 0 là hoàn hảo, 0,25 tương đương đoán mò 50/50.</p>
+    <div class="cards">
+      <div class="card"><div class="label">Tỷ lệ đúng</div><div class="big" id="k-rate">—</div><div class="note" id="k-rate-note">—</div></div>
+      <div class="card"><div class="label">Điểm Brier trung bình</div><div class="big" id="k-brier">—</div><div class="note">Càng thấp càng tốt</div></div>
+      <div class="card"><div class="label">Đang chờ chấm</div><div class="big" id="k-wait">—</div><div class="note">Chấm khi đến hạn</div></div>
+    </div>
+    <h3>Độ chính xác theo thời gian</h3>
+    <div class="legend"><span><i class="c1"></i>Tỷ lệ đúng tích lũy</span><span><i class="c2"></i>Brier tích lũy</span></div>
+    <div class="chart" id="track"></div>
+    <h3>Đang chờ chấm</h3>
+    <div class="tablewrap"><table class="tbl"><thead><tr><th>Hạn</th><th>Chủ đề</th><th>Dự báo</th><th class="num">Xác suất</th></tr></thead><tbody id="pending"></tbody></table></div>
+    <h3>Đã chấm gần đây</h3>
+    <div class="tablewrap"><table class="tbl"><thead><tr><th>Ngày chấm</th><th>Dự báo</th><th class="num">Xác suất</th><th>Kết quả</th></tr></thead><tbody id="graded"></tbody></table></div>
+  </section>
+
+  <section id="luu-tru">
+    <h2>Các bản tin trước</h2>
+    <div class="news" id="archive"></div>
+  </section>
+
+  <footer class="foot">
+    <h2>Nguồn của bản tin mới nhất</h2>
+    <div class="src" id="sources"></div>
+    <p class="note">Bản tin do AI tổng hợp từ báo chí và dữ liệu thị trường công khai, cập nhật khoảng 6h30 và 20h45 mỗi ngày. Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
+  </footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
