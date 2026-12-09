@@ -31,6 +31,6 @@ Workers & Pages → Create → Pages → Connect to Git → chọn repo này →
 npx wrangler pages dev .
 ```
 
-## Trang mô hình dự báo (/mo-hinh.html)
+## Mô hình dự báo (cuối trang Chiến lược, `/#mo-hinh`)
 
 8 mô hình (tung đồng xu, tỷ lệ nền, đà 20 phiên, RSI, MA20/MA50, bước ngẫu nhiên có xu hướng, hồi quy logistic, tổ hợp) dự báo xác suất giá sau 5 phiên cao hơn hôm nay cho vàng (GLD), bạc (SLV), Bitcoin, Ethereum, S&P 500, Nasdaq, Nvidia, chứng khoán Việt Nam (VNM ETF). Kiểm định walk-forward từ 01/01/2026, không nhìn trước tương lai; tính lại trong trình duyệt mỗi lần mở trang từ tab "Giá lịch sử" của Sheet.

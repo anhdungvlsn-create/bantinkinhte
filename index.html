@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 <script>try { const t = localStorage.getItem('bt.nen'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
@@ -319,9 +319,44 @@
     <div class="block-head"><h2>Hiểu từng phương pháp</h2><p class="sub">Ai nghĩ ra, quy tắc cụ thể, điểm mạnh, điểm yếu và hợp với ai.</p></div>
     <div class="methods" id="methods"></div>
   </div>
-  <div class="block">
-    <div class="block-head row"><h2>Mô hình dự báo có đoán đúng không?</h2><a class="more-link" href="mo-hinh.html">Xem 8 mô hình →</a></div>
-    <p class="mh-link">8 mô hình dự báo xu hướng 5 phiên cho vàng, bạc, Bitcoin, Ethereum, S&amp;P 500, Nasdaq, Nvidia và chứng khoán Việt Nam, chấm điểm trên giá thật từ đầu năm 2026 và so với tung đồng xu.</p>
+  <div class="block" id="mo-hinh">
+    <div class="block-head"><h2>8 mô hình dự báo: có đoán đúng hơn tung đồng xu?</h2></div>
+    <p class="mh-lead">Mỗi ngày, mỗi mô hình đưa ra xác suất giá sau 5 phiên cao hơn hôm nay, cho vàng, bạc, Bitcoin, Ethereum, S&amp;P 500, Nasdaq, Nvidia và chứng khoán Việt Nam. Chấm trên giá thật từ 01/01/2026 đến <span id="den-ngay">—</span>.</p>
+    <div class="mh-verdict" id="verdict"><span class="sk sk-line"></span><span class="sk sk-line short"></span></div>
+
+    <h3>Bảng xếp hạng</h3>
+    <div class="card tablewrap"><table class="tbl"><thead><tr><th>#</th><th>Mô hình</th><th class="num">Đúng hướng</th><th class="num">Điểm Brier</th><th class="num">So với đồng xu</th><th class="num">Lãi/lỗ chiến lược</th><th class="num">Mua và giữ</th></tr></thead><tbody id="rank"></tbody></table></div>
+    <p class="note">Điểm Brier càng thấp càng tốt, tung đồng xu được 0,250. Chiến lược: chỉ nắm giữ khi mô hình báo trên 50%, còn lại để tiền mặt, chưa tính phí.</p>
+
+    <h3>Dự báo hiện tại: khả năng tăng trong 5 phiên tới</h3>
+    <div class="card tablewrap"><table class="tbl mh-heat"><thead id="now-head"></thead><tbody id="now"></tbody></table></div>
+    <p class="note">Mô hình chưa thắng được tung đồng xu thì con số của nó cũng chưa đáng tin.</p>
+
+    <h3>Tỷ lệ đúng hướng theo tài sản</h3>
+    <div class="card tablewrap"><table class="tbl mh-heat"><thead id="heat-head"></thead><tbody id="heat"></tbody></table></div>
+
+    <div class="two mh-charts">
+      <div>
+        <div class="chart-tools"><h3>Đúng hướng theo tháng</h3><select class="sel" id="sel-month" aria-label="Mô hình"></select></div>
+        <div class="chart" id="chart-month"></div>
+      </div>
+      <div>
+        <div class="chart-tools"><h3>Độ tin cậy của xác suất</h3><select class="sel" id="sel-cal" aria-label="Mô hình"></select></div>
+        <div class="chart" id="chart-cal"></div>
+        <p class="note">Chấm càng gần đường chéo thì xác suất càng đáng tin.</p>
+      </div>
+    </div>
+
+    <details class="mh-more">
+      <summary>8 mô hình hoạt động thế nào, cách kiểm định</summary>
+      <div class="model-list" id="model-list"></div>
+      <ul class="mh-notes">
+        <li>Không nhìn trước tương lai: mỗi ngày mô hình chỉ dùng dữ liệu có đến hôm đó. Mô hình học máy được huấn luyện lại mỗi 5 phiên trên 250 phiên gần nhất.</li>
+        <li>Với Bitcoin và Ethereum (giao dịch cả cuối tuần), 5 phiên là 5 ngày.</li>
+        <li>Giá đóng cửa từ Google Finance. Vàng, bạc dùng quỹ GLD, SLV; chứng khoán Việt Nam dùng quỹ VNM (tính bằng USD).</li>
+        <li>Các cửa sổ 5 phiên chồng lên nhau và các tài sản đi cùng chiều, nên chênh vài điểm % quanh 50% vẫn có thể chỉ là ngẫu nhiên.</li>
+      </ul>
+    </details>
   </div>
 </section>
 
@@ -427,7 +462,6 @@
 
 <footer class="foot">
   <p>Giá trực tiếp: Yahoo Finance, SSI iBoard, VNDirect, PNJ, Vietcombank, CafeF. Lịch kinh tế: Forex Factory. Bản tin do AI tổng hợp, cập nhật khoảng 6h30, trưa và 20h45 mỗi ngày.</p>
-  <p><a href="mo-hinh.html">Mô hình dự báo</a></p>
   <p><b>Thông tin tham khảo, không phải khuyến nghị đầu tư.</b></p>
 </footer>
 </main>
@@ -457,6 +491,6 @@
 <script src="world.js?v=7"></script>
 <script src="vietnam.js?v=7"></script>
 <script src="tienich.js?v=7"></script>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

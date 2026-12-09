@@ -1,9 +1,7 @@
-// Trang "Mô hình dự báo": đọc giá lịch sử từ Sổ dự báo (tab Giá lịch sử), chạy KTModels trong trình duyệt.
+// Mục "Mô hình dự báo" trong trang Chiến lược: đọc giá lịch sử từ Sổ dự báo (tab Giá lịch sử), chạy KTModels trong trình duyệt.
+// Tải cùng strategy.js khi mở trang Chiến lược (xem LAZY trong app.js).
 (() => {
-  d3.formatDefaultLocale({ decimal: ',', thousands: '.', grouping: [3], currency: ['', ''] });
-  const $ = (id) => document.getElementById(id);
-  const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; };
-  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const { $, mk, css } = BT;
   const pct0 = d3.format('.0%'), pct1 = d3.format('.1%'), spct1 = d3.format('+.1%'), f3 = d3.format('.3f');
   const fmtD = (s) => s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : '—';
   const M = window.KTModels;
@@ -31,6 +29,7 @@
     return assets;
   }
 
+  let redraw = null;
   function render(res) {
     const den = d3.max(res.assets, (a) => a.den);
     $('den-ngay').textContent = fmtD(den);
@@ -79,7 +78,7 @@
     const drawCal = () => calChart($('chart-cal'), res.hieu_chinh[$('sel-cal').value]);
     $('sel-month').onchange = drawMonth; $('sel-cal').onchange = drawCal;
     drawMonth(); drawCal();
-    window.__ktRedraw = () => { drawMonth(); drawCal(); };
+    redraw = () => { drawMonth(); drawCal(); };
 
     // Dự báo hiện tại
     const nh = mk('tr'); nh.append(mk('th', '', 'Tài sản'), mk('th', '', 'Ngày'), ...res.models.filter((m) => m.id !== 'm1').map((m) => mk('th', 'num', shortName[m.id])));
@@ -134,12 +133,13 @@
     svg.append('g').selectAll('circle').data(data).join('circle').attr('cx', (d) => x(d.p_tb)).attr('cy', (d) => y(d.tan_suat)).attr('r', (d) => r(d.n)).attr('fill', css('--c1')).attr('fill-opacity', 0.55);
   }
 
-  const fail = (e) => { console.error(e); $('verdict').replaceChildren(mk('p', 'empty', 'Không tải được dữ liệu giá lịch sử. Thử tải lại trang sau ít phút.')); };
+  const fail = (e) => { console.error(e); $('verdict').replaceChildren(mk('p', 'muted', 'Không tải được dữ liệu giá lịch sử. Thử tải lại trang sau ít phút.')); };
   load().then((assets) => {
     setTimeout(() => {
       try { render(M.runAll(assets, { start: '2026-01-01' })); } catch (e) { fail(e); }
     }, 0);
   }).catch(fail);
-  let lastW = window.innerWidth;
-  window.addEventListener('resize', () => { if (Math.abs(window.innerWidth - lastW) > 40 && window.__ktRedraw) { lastW = window.innerWidth; window.__ktRedraw(); } });
+  // vẽ lại biểu đồ khi đổi cỡ màn hình hoặc đổi nền sáng/tối
+  BT.on('resize', () => { if (redraw && BT.view === 'chien-luoc') redraw(); });
+  BT.on('theme', () => { if (redraw) redraw(); });
 })();
