@@ -1,0 +1,25 @@
+# Cloudflare Pages: cache cho file tĩnh. JS/CSS có ?v= trong index.html nên đổi file thì nhớ tăng số v.
+/app.js
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+/core.js
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+/events.js
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+/learn.js
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+/market.js
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+/profiles.js
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+/strategy.js
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+/tienich.js
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+/vietnam.js
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+/world.js
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+/style.css
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+/og.png
+  Cache-Control: public, max-age=86400

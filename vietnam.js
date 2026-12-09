@@ -21,9 +21,8 @@
     } catch (e) { console.error(e); if (!S.vnData) ['vn-map', 'vn-top', 'vn-3san'].forEach((id) => empty($(id), 'Chưa tải được dữ liệu cổ phiếu, thử lại sau ít phút.')); }
   }
   BT.stock = (m) => map.get(m) || null;
-  BT.loadVn = load;
-  load();
-  setInterval(() => { if (!document.hidden) load(); }, 60000);
+  BT.loadVn = load; // app.js gọi lần đầu trong loadAll
+  setInterval(() => { if (!document.hidden || (BT.alertsOn && BT.alertsOn(true))) load(); }, 60000);
 
   // ---------- các chỉ số ----------
   function renderIdx() {

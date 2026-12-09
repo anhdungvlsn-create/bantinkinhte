@@ -184,4 +184,6 @@
   BT.on('resize', () => { if (Object.keys(S.hist).length && BT.view === 'chien-luoc') render(); });
   BT.on('view', () => { if (BT.view === 'chien-luoc' && Object.keys(S.hist).length) render(); });
   BT.on('theme', () => { if (Object.keys(S.hist).length) render(); });
+  // file này có thể tải sau khi dữ liệu đã có
+  if (Object.keys(S.hist).length) init();
 })();

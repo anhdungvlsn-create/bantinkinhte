@@ -7,6 +7,11 @@
   const VIEWS = ['hom-nay', 'thi-truong', 'chien-luoc', 'su-kien', 'hoc'];
   const ALIAS = { 'tin-tuc': 'su-kien' };
   const SUBS = [...document.querySelectorAll('#subtabs a')].map((a) => a.dataset.s);
+  // script của trang Chiến lược và Học chỉ tải khi cần (hoặc khi trình duyệt rảnh) để trang Hôm nay mở nhanh hơn
+  const LAZY = { 'chien-luoc': 'strategy.js?v=7', hoc: 'learn.js?v=7' }; const lazyP = {};
+  BT.need = (v) => lazyP[v] || (lazyP[v] = !LAZY[v] ? Promise.resolve() : new Promise((ok, no) => {
+    const sc = document.createElement('script'); sc.src = LAZY[v]; sc.onload = ok; sc.onerror = () => { delete lazyP[v]; no(new Error(LAZY[v])); }; document.body.appendChild(sc);
+  }));
   let sub = store.get('sub', 'toan-canh'); if (!SUBS.includes(sub)) sub = 'toan-canh';
   function route() {
     let [h, s2] = location.hash.slice(1).split('?')[0].split('/'); h = ALIAS[h] || h;
@@ -21,6 +26,7 @@
     document.querySelectorAll('#subtabs a').forEach((a) => { const on = a.dataset.s === sub; a.classList.toggle('on', on); if (on) { a.setAttribute('aria-current', 'page'); a.scrollIntoView({ block: 'nearest', inline: 'center' }); } else a.removeAttribute('aria-current'); });
     if (target) target.scrollIntoView(); else if (changed) scrollTo(0, 0); else if (subChanged) $('v-thi-truong').scrollIntoView();
     if (changed || subChanged) { BT.emit('view'); BT.emit('resize'); }
+    if (LAZY[v]) BT.need(v).then(() => BT.emit('view')).catch(() => toast('Không tải được trang này, hãy thử tải lại.'));
   }
   addEventListener('hashchange', route);
 
@@ -64,8 +70,8 @@
         if (!raw) { $('lead').textContent = 'Chưa có bản tin chi tiết. Bản tin tiếp theo sẽ cập nhật lúc 6h30 hoặc 20h45.'; return; }
         S.brief = JSON.parse(raw); BT.emit('brief');
       }).catch(fail(['points', 'signals', 'why', 'scenarios'])),
-      getTab('du_bao').then((v) => { S.fc = toRows(v); renderForecasts(); renderChecklist(); }).catch(fail(['track', 'pending'])),
-      getTab('ban_tin').then((v) => { S.news = toRows(v); renderMood(); renderArchive(); }).catch(fail(['archive', 'mood-chart'])),
+      getTab('du_bao').then((v) => { S.fc = toRows(v); renderForecasts(); renderChecklist(); BT.emit('fc'); }).catch(fail(['track', 'pending'])),
+      getTab('ban_tin').then((v) => { S.news = toRows(v); renderMood(); renderArchive(); BT.emit('news'); }).catch(fail(['archive', 'mood-chart'])),
     ]);
   }
   async function loadAll() {
@@ -394,7 +400,7 @@
   BT.on('theme', () => { renderGroups(); if (S.news.length) renderMood(); if (S.fc.length) renderForecasts(); });
 
   // giá trực tiếp mỗi phút khi đang xem; lịch sự kiện mỗi 30 phút; kiểm tra bản tin mới mỗi 5 phút
-  setInterval(() => { if (!document.hidden) loadLive(); }, 60000);
+  setInterval(() => { if (!document.hidden || (BT.alertsOn && BT.alertsOn())) loadLive(); }, 60000);
   setInterval(() => { if (!document.hidden) loadLich(); }, 30 * 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && S.live && Date.now() - (S.live.t || 0) > 90000) loadLive(); });
   setInterval(async () => {
@@ -429,4 +435,6 @@
   addEventListener('resize', () => { if (Math.abs(innerWidth - lastW) < 40) return; lastW = innerWidth; BT.emit('resize'); });
 
   hello(); route(); loadAll();
+  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
+  addEventListener('load', () => setTimeout(() => idle(() => Object.keys(LAZY).forEach((v) => BT.need(v).catch(() => {}))), 3000));
 })();

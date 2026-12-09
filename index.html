@@ -5,14 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bản tin kinh tế</title>
 <meta name="description" content="Mỗi ngày 1 phút: giá trực tiếp VN-Index, vàng SJC, USD, lãi suất, Bitcoin, chứng khoán Mỹ; hơn 100 thị trường thế giới, toàn bộ cổ phiếu 3 sàn, lịch sự kiện kinh tế, đèn tín hiệu, thống kê năm, chạy thử các phương pháp đầu tư nổi tiếng và bài học kinh tế.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bản tin kinh tế">
 <meta property="og:title" content="Bản tin kinh tế">
 <meta property="og:description" content="Hơn 100 thị trường, cổ phiếu 3 sàn, lịch sự kiện, đèn tín hiệu, thống kê năm và chạy thử phương pháp đầu tư nổi tiếng.">
+<meta property="og:url" content="https://bantinkinhte.pages.dev/">
+<meta property="og:image" content="https://bantinkinhte.pages.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bản tin kinh tế: mỗi ngày 1 phút">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='26' fill='%23101826'/><path d='M18 70 L40 48 L56 60 L82 30' stroke='%2334d399' stroke-width='10' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" as="script" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="style.css?v=7">
 <script>try { const t = localStorage.getItem('bt.nen'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
@@ -28,6 +39,7 @@
     </nav>
     <div class="actions">
       <span class="live-dot" id="live-dot" title="Trạng thái giá trực tiếp"><i></i><span id="live-txt">Đang tải</span></span>
+      <button class="icon-btn" id="btn-search" type="button" title="Tìm nhanh (phím /)" aria-label="Tìm nhanh" aria-keyshortcuts="/ Control+K"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14zM20 20l-4-4"/></svg></button>
       <button class="icon-btn" id="btn-refresh" type="button" title="Tải lại dữ liệu" aria-label="Tải lại dữ liệu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg></button>
       <button class="icon-btn" id="btn-share" type="button" title="Chia sẻ" aria-label="Chia sẻ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
       <button class="icon-btn" id="btn-theme" type="button" title="Đổi nền sáng/tối" aria-label="Đổi nền sáng/tối"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
@@ -66,6 +78,18 @@
   <div class="block">
     <div class="block-head"><h2>Đèn hôm nay theo nhóm tài sản</h2><p class="sub">Kết hợp nhận định của bản tin với xu hướng giá thật (so với đường trung bình 20 và 50 phiên). Không phải lời khuyên mua bán.</p></div>
     <div class="groups" id="groups"></div>
+  </div>
+
+  <div class="duo">
+    <div class="block">
+      <div class="block-head"><h2>Bản tin trước nói gì, giá đi ra sao</h2><p class="sub">Đối chiếu nhận định của bản tin trước với giá thật từ đó đến nay, kèm các dự báo vừa được chấm.</p></div>
+      <div class="card recap" id="recap"><div class="empty">Đang chờ dữ liệu…</div></div>
+    </div>
+    <div class="block">
+      <div class="block-head row"><h2>Cảnh báo giá của tôi</h2><button type="button" class="btn ghost small" id="al-add">+ Thêm</button></div>
+      <div class="card alerts" id="alerts"></div>
+      <p class="note" id="al-note"></p>
+    </div>
   </div>
 
   <div class="duo">
@@ -399,15 +423,24 @@
   <div class="drawer-panel"><button class="icon-btn dr-close" id="dr-close" type="button" aria-label="Đóng">✕</button><div id="dr-body"></div></div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-<script src="core.js?v=6"></script>
-<script src="market.js?v=6"></script>
-<script src="strategy.js?v=6"></script>
-<script src="learn.js?v=6"></script>
-<script src="profiles.js?v=6"></script>
-<script src="events.js?v=6"></script>
-<script src="world.js?v=6"></script>
-<script src="vietnam.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<dialog class="pal" id="pal" aria-labelledby="pal-title">
+  <div class="pal-in">
+    <div class="pal-head"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14zM20 20l-4-4"/></svg><span class="sr" id="pal-title">Tìm nhanh</span>
+      <input id="pal-q" type="text" enterkeyhint="go" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="pal-res" aria-label="Từ khóa"><button type="button" class="pal-esc" onclick="this.closest('dialog').close()">Esc</button></div>
+    <div class="pal-res" id="pal-res" role="listbox" aria-label="Kết quả"></div>
+    <div class="pal-foot">↑↓ chọn · Enter mở · Esc đóng · Mở nhanh bằng phím /</div>
+  </div>
+</dialog>
+<dialog class="al-dlg" id="al-dlg" aria-label="Đặt cảnh báo giá"><form id="al-form" method="dialog"><div id="al-body"></div></form></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" crossorigin></script>
+<script src="core.js?v=7"></script>
+<script src="market.js?v=7"></script>
+<script src="profiles.js?v=7"></script>
+<script src="events.js?v=7"></script>
+<script src="world.js?v=7"></script>
+<script src="vietnam.js?v=7"></script>
+<script src="tienich.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

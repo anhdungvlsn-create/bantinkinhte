@@ -232,7 +232,7 @@
   }
 
   // ---------- từ điển ----------
-  const GLOSS = [
+  const GLOSS = BT.GLOSS = [
     ['Fed', 'Ngân hàng trung ương Mỹ. Quyết định lãi suất của Fed ảnh hưởng tới giá USD, vàng, Bitcoin và chứng khoán toàn cầu.'],
     ['Lãi suất', 'Giá của việc vay tiền. Lãi suất cao thì gửi tiết kiệm hấp dẫn hơn, tiền rời khỏi tài sản rủi ro như cổ phiếu, Bitcoin.'],
     ['Lợi suất trái phiếu 10 năm', 'Mức lãi nhà đầu tư nhận khi cho chính phủ Mỹ vay 10 năm. Được xem là mức lãi "an toàn" để so sánh với mọi tài sản khác.'],
@@ -276,4 +276,6 @@
   BT.on('live', () => { renderLesson(); if (!czShock || czShock.shown.size === czShock.order.length) renderCz(); });
   BT.on('hist', renderLesson);
   BT.on('theme', () => { renderCz(); });
+  // file này có thể tải sau khi bản tin đã có
+  if (S.brief) renderQuiz();
 })();
