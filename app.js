@@ -8,7 +8,7 @@
   const ALIAS = { 'tin-tuc': 'su-kien' };
   const SUBS = [...document.querySelectorAll('#subtabs a')].map((a) => a.dataset.s);
   // script của trang Chiến lược và Học chỉ tải khi cần (hoặc khi trình duyệt rảnh) để trang Hôm nay mở nhanh hơn
-  const LAZY = { 'chien-luoc': 'strategy.js?v=7', hoc: 'learn.js?v=7' }; const lazyP = {};
+  const LAZY = { 'chien-luoc': 'strategy.js?v=7', hoc: 'learn.js?v=7', 'su-kien': 'kiemthu.js?v=1' }; const lazyP = {};
   BT.need = (v) => lazyP[v] || (lazyP[v] = !LAZY[v] ? Promise.resolve() : new Promise((ok, no) => {
     const sc = document.createElement('script'); sc.src = LAZY[v]; sc.onload = ok; sc.onerror = () => { delete lazyP[v]; no(new Error(LAZY[v])); }; document.body.appendChild(sc);
   }));
@@ -70,7 +70,8 @@
         if (!raw) { $('lead').textContent = 'Chưa có bản tin chi tiết. Bản tin tiếp theo sẽ cập nhật lúc 6h30 hoặc 20h45.'; return; }
         S.brief = JSON.parse(raw); BT.emit('brief');
       }).catch(fail(['points', 'signals', 'why', 'scenarios'])),
-      getTab('du_bao').then((v) => { S.fc = toRows(v); renderForecasts(); renderChecklist(); BT.emit('fc'); }).catch(fail(['track', 'pending'])),
+      getTab('du_bao').then((v) => { S.fc = toRows(v).filter((r) => r['Phiên'] !== 'Demo'); // dòng Demo là dự báo tạo lùi ngày, không tính vào sổ thật
+      renderForecasts(); renderChecklist(); BT.emit('fc'); }).catch(fail(['track', 'pending'])),
       getTab('ban_tin').then((v) => { S.news = toRows(v); renderMood(); renderArchive(); BT.emit('news'); }).catch(fail(['archive', 'mood-chart'])),
     ]);
   }

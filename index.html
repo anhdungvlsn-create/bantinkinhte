@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 <script>try { const t = localStorage.getItem('bt.nen'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
@@ -355,7 +355,7 @@
   </div>
 
   <div class="block">
-    <div class="block-head"><h2>Sổ chấm dự báo công khai</h2><p class="sub">Mọi dự báo có ngưỡng số và hạn kiểm tra, được chấm Đúng/Sai khi đến hạn. Brier: 0 là hoàn hảo, 0,25 tương đương đoán mò.</p></div>
+    <div class="block-head"><h2>Sổ chấm dự báo công khai</h2><p class="sub">Mọi dự báo có ngưỡng số và hạn kiểm tra, được chấm Đúng/Sai khi đến hạn. Brier: 0 là hoàn hảo, 0,25 tương đương đoán mò. Sổ bắt đầu từ 08/12/2026.</p></div>
     <div class="cards">
       <div class="card kpi"><div class="label">Tỷ lệ đúng</div><div class="big" id="k-rate">—</div><div class="note" id="k-rate-note">—</div></div>
       <div class="card kpi"><div class="label">Điểm Brier trung bình</div><div class="big" id="k-brier">—</div><div class="note" id="k-brier-note">Càng thấp càng tốt</div></div>
@@ -371,6 +371,17 @@
     <div class="chips small" id="fc-filter" role="group" aria-label="Lọc dự báo theo tài sản"></div>
     <div class="card tablewrap"><table class="tbl"><thead><tr><th>Ngày chấm</th><th>Dự báo</th><th class="num">Xác suất</th><th>Kết quả</th></tr></thead><tbody id="graded"></tbody></table></div>
     <button type="button" class="btn ghost more" id="fc-more" hidden>Xem thêm</button>
+  </div>
+
+  <div class="block">
+    <div class="block-head"><h2>Kiểm thử dự báo cả năm</h2><p class="sub">Sổ dự báo thật mới có từ tháng 12, nên trang chạy lại một mô hình xác suất đơn giản trên giá thật từ đầu năm: mỗi thứ Sáu đưa ra xác suất giá cao hơn sau 1 tuần (hoặc 4 tuần) cho 6 tài sản, rồi chấm bằng giá thật. Mỗi dự báo chỉ dùng dữ liệu có đến ngày tạo.</p></div>
+    <div class="kt-bar"><div class="chips small" id="kt-hz" role="group" aria-label="Khoảng dự báo"></div><div class="chips small" id="kt-yr" role="group" aria-label="Năm"></div></div>
+    <div id="kt"><div class="empty">Đang tải giá lịch sử…</div></div>
+    <details class="kt-how"><summary>Mô hình tính xác suất thế nào?</summary>
+      <p>Với mỗi tài sản, mô hình xem tài sản đang ở 1 trong 4 trạng thái: giá trên hay dưới đường trung bình 50 phiên, và tuần qua tăng hay giảm. Sau đó nó nhìn lại 3 năm trước ngày dự báo, đếm xem những lần có cùng trạng thái thì sau 1 tuần (hoặc 4 tuần) giá tăng bao nhiêu phần trăm. Con số này được kéo về tỷ lệ tăng chung của tài sản để không tin quá vào vài lần hiếm gặp.</p>
+      <p>Cách đọc: <b>Brier</b> đo độ lệch giữa xác suất và kết quả (0 là hoàn hảo, 0,25 là đoán 50/50). <b>"So với đoán theo tỷ lệ tăng chung"</b> cho biết mô hình có hơn cách đơn giản nhất là luôn nói "tăng với xác suất bằng trung bình lịch sử" hay không: dương là hơn, âm là thua. Thị trường tài chính rất khó đoán, nên mức hơn vài phần trăm đã là đáng kể.</p>
+      <p>Đây là kiểm thử bằng quy tắc thống kê, không phải nhận định của bản tin và không chứng minh được kết quả tương lai. Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
+    </details>
   </div>
 
   <div class="block">
@@ -441,6 +452,6 @@
 <script src="world.js?v=7"></script>
 <script src="vietnam.js?v=7"></script>
 <script src="tienich.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
