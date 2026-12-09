@@ -78,7 +78,32 @@
     return 'thuong';
   }
 
-  const TH = { SIGNALS, HOLD, sma, rsi, events, analyze, verdict };
+  // ---------- nhãn theo luật cố định, giống nhau cho mọi tài sản ----------
+  // Đã thử chấm theo tín hiệu "từng hiệu quả" riêng từng tài sản: kiểm đi tới từng ngày thì không hơn mua bừa, nên bỏ.
+  // Giữ luật đơn giản, kiểm trên 22 tài sản, 6 năm: RSI dưới 30 thì 30 ngày sau giá cao hơn ~61% số lần (mua bừa ~53%).
+  const LABELS = [
+    { id: 'manh', ten: 'Tín hiệu mua mạnh', cls: 'up', luat: 'RSI 14 phiên dưới 30: bị bán quá mức' },
+    { id: 'mua', ten: 'Tín hiệu mua', cls: 'up', luat: 'Giá trên đường MA200: đang trong xu hướng tăng' },
+    { id: 'cho', ten: 'Chờ', cls: 'muted', luat: 'Giá dưới MA200 và chưa bị bán quá mức' }
+  ];
+
+  function rate(h) {
+    const { d, c } = h, n = c.length; if (n < 260) return null;
+    const m200 = sma(c, 200), r = rsi(c);
+    const lab = c.map((x, i) => (m200[i] === null || r[i] === null ? null : r[i] < 30 ? 'manh' : x > m200[i] ? 'mua' : 'cho'));
+    const raw = {}; LABELS.forEach((l) => { raw[l.id] = []; }); const all = [];
+    let j = 0;
+    for (let i = 0; i < n; i++) {
+      if (j < i) j = i; while (j < n && d[j] < d[i] + HOLD) j++;
+      if (j >= n) break; if (!lab[i]) continue;
+      const x = c[j] / c[i] - 1; raw[lab[i]].push(x); all.push(x);
+    }
+    const sum = (a) => ({ n: a.length, win: avg(a.map((x) => (x > 0 ? 1 : 0))), ret: avg(a) });
+    const perf = {}; LABELS.forEach((l) => { perf[l.id] = sum(raw[l.id]); });
+    return { now: lab[n - 1], rsi: r[n - 1], ma: m200[n - 1], price: c[n - 1], perf, base: sum(all), raw, rawAll: all };
+  }
+
+  const TH = { SIGNALS, LABELS, HOLD, sma, rsi, events, analyze, verdict, rate };
   if (typeof module !== 'undefined' && module.exports) { module.exports = TH; return; }
   root.KTTinHieu = TH;
   if (!root.BT) return;
@@ -109,11 +134,54 @@
     return stockReq;
   }
 
+
+  const pct0 = (x) => d3.format('.0%')(x);
+  const LB = Object.fromEntries(LABELS.map((l) => [l.id, l]));
+  function renderRate(rated) {
+    // thành tích chung của luật, gộp mọi tài sản
+    const pool = { all: [] }; LABELS.forEach((l) => { pool[l.id] = []; });
+    rated.forEach(({ r }) => { LABELS.forEach((l) => pool[l.id].push(...r.raw[l.id])); pool.all.push(...r.rawAll); });
+    const st = (a) => ({ n: a.length, win: avg(a.map((x) => (x > 0 ? 1 : 0))), ret: avg(a) });
+    const box = $('nh-perf');
+    if (box) {
+      const b = st(pool.all);
+      box.replaceChildren(...LABELS.map((l) => {
+        const p = st(pool[l.id]); const c = mk('div', 'nh-stat');
+        c.append(mk('div', 'nh-lab ' + l.cls, l.ten), mk('div', 'nh-big', p.n ? pct0(p.win) : '—'),
+          mk('div', 'note', `số lần giá cao hơn sau ${HOLD} ngày (mua bừa ${pct0(b.win)}). Lời TB ${fmtPct(p.ret, 1)}, mua bừa ${fmtPct(b.ret, 1)}.`), mk('div', 'note', l.luat + '.'));
+        return c;
+      }));
+    }
+    const ord = { manh: 0, mua: 1, cho: 2 };
+    const list = rated.slice().sort((x, y) => ord[x.r.now] - ord[y.r.now] || x.r.rsi - y.r.rsi);
+    const tb = $('nh-tbl');
+    if (tb) tb.replaceChildren(...list.map(({ k, r }) => {
+      const l = LB[r.now], p = r.perf[r.now], gap = r.price / r.ma - 1;
+      const tr = mk('tr', 'click'); tr.onclick = () => root.BT.openAsset(k);
+      tr.append(mk('td', 'ma', name(k)), mk('td', 'nh-lab ' + l.cls, l.ten),
+        mk('td', 'num', d3.format('.0f')(r.rsi)), mk('td', 'num ' + (gap >= 0 ? 'up' : 'down'), fmtPct(gap, 1)),
+        mk('td', 'num', p.n ? pct0(p.win) : '—'), mk('td', 'num ' + (p.ret > 0 ? 'up' : p.ret < 0 ? 'down' : ''), p.n ? fmtPct(p.ret, 1) : '—'),
+        mk('td', 'num muted', p.n ? String(p.n) : '0'), mk('td', 'num muted', pct0(r.base.win) + ' · ' + fmtPct(r.base.ret, 1)));
+      return tr;
+    }));
+    // dòng tóm tắt ở trang Hôm nay
+    const home = $('nh-home');
+    if (home) {
+      const by = (id) => list.filter((x) => x.r.now === id).map((x) => name(x.k));
+      const m = by('manh'), u = by('mua');
+      home.replaceChildren(mk('div', 'label', 'Tín hiệu mua theo luật'),
+        mk('div', 'nh-home-main ' + (m.length ? 'up' : 'muted'), m.length ? 'Mua mạnh: ' + m.join(', ') : 'Chưa có tín hiệu mua mạnh'),
+        mk('div', 'note', `Tín hiệu mua: ${u.length} trên ${list.length} tài sản. Chờ: ${list.length - m.length - u.length}.`));
+      const a = mk('a', 'linkish', 'Xem chi tiết và thành tích của luật'); a.href = '#chien-luoc'; home.appendChild(a); home.hidden = false;
+    }
+  }
+
   function render() {
     if (!S.hist || !$('th-now')) return;
-    const rows = [];
-    [...KEYS, ...STOCKS].forEach((k) => { const s = seriesOf(k); const a = s && analyze(s); if (a) rows.push({ k, a }); });
+    const rows = [], rated = [];
+    [...KEYS, ...STOCKS].forEach((k) => { const s = seriesOf(k); const a = s && analyze(s); if (a) rows.push({ k, a }); const r = s && rate(s); if (r && r.now) rated.push({ k, r }); });
     if (!rows.length) return;
+    renderRate(rated);
 
     // đang có tín hiệu
     const act = []; rows.forEach(({ k, a }) => a.sig.filter((s) => s.active).forEach((s) => act.push({ k, a, s, v: verdict(s, a.base) })));

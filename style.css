@@ -807,3 +807,15 @@ select.sel { width: auto; padding: 6px 10px; border-radius: 8px; background: var
 .th-all td.on { box-shadow: inset 0 0 0 2px var(--fg); font-weight: 700; }
 #th-now td:nth-child(2) { min-width: 190px; }
 #th-now td:nth-child(3), #th-now td.num { white-space: nowrap; }
+
+/* ---------- nhãn tín hiệu mua theo luật ---------- */
+#nhan .mh-lead { margin-bottom: 22px; }
+.nh-perf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-bottom: 24px; }
+.nh-stat .nh-big { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; margin: 2px 0 4px; }
+.nh-stat .note { margin: 0 0 4px; }
+.nh-lab { font-weight: 700; white-space: nowrap; }
+.nh-tbl tr.click { cursor: pointer; } .nh-tbl tr.click:hover { background: var(--panel-2); }
+.nh-tbl td.num { white-space: nowrap; }
+.nh-home .nh-home-main { font-weight: 700; font-size: 1.05rem; margin: 6px 0 4px; }
+.nh-home .note { margin: 0 0 6px; }
+@media (max-width: 760px) { .nh-perf { grid-template-columns: 1fr; gap: 16px; } }

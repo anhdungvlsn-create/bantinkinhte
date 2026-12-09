@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 <script>try { const t = localStorage.getItem('bt.nen'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
@@ -61,6 +61,7 @@
       <p class="disclaimer">Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
     </div>
     <aside class="hero-side">
+      <div class="card nh-home" id="nh-home" hidden></div>
       <div class="card mood">
         <div class="label">Tâm lý thị trường</div>
         <div class="gauge" id="gauge"></div>
@@ -298,6 +299,13 @@
 
 <!-- ============ CHIẾN LƯỢC ============ -->
 <section class="view" id="v-chien-luoc" data-v="chien-luoc" hidden>
+  <div class="block" id="nhan">
+    <div class="block-head"><h2>Tín hiệu mua theo luật</h2></div>
+    <p class="mh-lead">Mỗi tài sản được gắn một nhãn theo một luật cố định, giống nhau cho mọi tài sản và mọi người xem. Dưới mỗi nhãn là thành tích của chính luật đó trên 22 tài sản trong 6 năm, để bạn biết nên tin nó đến đâu.</p>
+    <div class="nh-perf" id="nh-perf"><span class="sk sk-line"></span></div>
+    <div class="card tablewrap"><table class="tbl nh-tbl"><thead><tr><th>Tài sản</th><th>Nhãn hôm nay</th><th class="num">RSI</th><th class="num">So với MA200</th><th class="num">Nhãn này từng lời</th><th class="num">Lời TB</th><th class="num">Số ngày có nhãn</th><th class="num">Mua ngày bất kỳ</th></tr></thead><tbody id="nh-tbl"></tbody></table></div>
+    <p class="note">"Nhãn này từng lời": trong 6 năm, những ngày tài sản này mang đúng nhãn hôm nay, bao nhiêu phần trăm số ngày giá cao hơn sau 30 ngày. Luật hiệu quả không đều: với chứng khoán Việt Nam, RSI dưới 30 gần như không hơn mua bừa. Nhãn không biết vốn, mục tiêu hay mức chịu rủi ro của bạn. Quá khứ không bảo đảm tương lai. Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
+  </div>
   <div class="block" id="tin-hieu">
     <div class="block-head"><h2>Tín hiệu mua đang xuất hiện</h2></div>
     <p class="mh-lead">Năm tín hiệu kỹ thuật kinh điển, dò trên giá đóng cửa hằng ngày. Mỗi tín hiệu kèm theo: 6 năm qua, với chính tài sản đó, nó xuất hiện bao nhiêu lần và sau 30 ngày giá lên hay xuống, so với mua vào một ngày bất kỳ.</p>
@@ -501,6 +509,6 @@
 <script src="world.js?v=8"></script>
 <script src="vietnam.js?v=7"></script>
 <script src="tienich.js?v=7"></script>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>

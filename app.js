@@ -8,8 +8,9 @@
   const ALIAS = { 'tin-tuc': 'su-kien' };
   const SUBS = [...document.querySelectorAll('#subtabs a')].map((a) => a.dataset.s);
   // script của trang Chiến lược và Học chỉ tải khi cần (hoặc khi trình duyệt rảnh) để trang Hôm nay mở nhanh hơn
-  const LAZY = { 'chien-luoc': ['strategy.js?v=7', 'models.js?v=8', 'mo-hinh.js?v=8', 'tin-hieu.js?v=2'], hoc: ['learn.js?v=7'], 'su-kien': ['kiemthu.js?v=1'] }; const lazyP = {};
-  const loadJs = (src) => new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => no(new Error(src)); document.body.appendChild(sc); });
+  const LAZY = { 'chien-luoc': ['strategy.js?v=7', 'models.js?v=8', 'mo-hinh.js?v=8', 'tin-hieu.js?v=3'], 'hom-nay': ['tin-hieu.js?v=3'], hoc: ['learn.js?v=7'], 'su-kien': ['kiemthu.js?v=1'] }; const lazyP = {};
+  const jsP = {}; // mỗi file chỉ tải một lần dù nhiều trang cùng cần
+  const loadJs = (src) => jsP[src] || (jsP[src] = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => { delete jsP[src]; no(new Error(src)); }; document.body.appendChild(sc); }));
   // tải lần lượt vì file sau có thể dùng file trước (mo-hinh.js cần models.js)
   BT.need = (v) => lazyP[v] || (lazyP[v] = (LAZY[v] || []).reduce((p, src) => p.then(() => loadJs(src)), Promise.resolve()).catch((e) => { delete lazyP[v]; throw e; }));
   let sub = store.get('sub', 'toan-canh'); if (!SUBS.includes(sub)) sub = 'toan-canh';
