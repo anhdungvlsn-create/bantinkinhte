@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=12">
 <script>try { const t = localStorage.getItem('bt.nen'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
@@ -298,6 +298,16 @@
 
 <!-- ============ CHIẾN LƯỢC ============ -->
 <section class="view" id="v-chien-luoc" data-v="chien-luoc" hidden>
+  <div class="block" id="tin-hieu">
+    <div class="block-head"><h2>Tín hiệu mua đang xuất hiện</h2></div>
+    <p class="mh-lead">Năm tín hiệu kỹ thuật kinh điển, dò trên giá đóng cửa hằng ngày. Mỗi tín hiệu kèm theo: 6 năm qua, với chính tài sản đó, nó xuất hiện bao nhiêu lần và sau 30 ngày giá lên hay xuống, so với mua vào một ngày bất kỳ.</p>
+    <div class="card tablewrap"><table class="tbl"><thead><tr><th>Tài sản</th><th>Tín hiệu</th><th>Xuất hiện</th><th class="num">Số lần trong 6 năm</th><th class="num">Lời sau 30 ngày</th><th class="num">Lời TB</th><th class="num">Mua ngày bất kỳ</th><th class="num">Đánh giá</th></tr></thead><tbody id="th-now"><tr><td colspan="8"><span class="sk sk-line"></span></td></tr></tbody></table></div>
+    <p class="note">"Lời sau 30 ngày" là tỷ lệ số lần giá cao hơn sau 30 ngày. "Từng hiệu quả" nghĩa là tỷ lệ đó cao hơn mua ngày bất kỳ ít nhất 10 điểm và lời trung bình cũng cao hơn. Quá khứ không bảo đảm tương lai. Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
+    <h3>Mỗi tín hiệu từng đúng bao nhiêu, theo tài sản</h3>
+    <div class="card tablewrap"><table class="tbl th-all"><thead id="th-all-head"></thead><tbody id="th-all"></tbody></table></div>
+    <p class="note">Ô là tỷ lệ lần giá cao hơn sau 30 ngày. Xanh: từng tốt hơn mua bừa, đỏ: từng kém hơn, nhạt: dưới 5 lần nên chưa kết luận được. Ô viền đậm là tín hiệu đang có. Bấm một dòng để xem biểu đồ.</p>
+    <div class="model-list" id="th-list"></div>
+  </div>
   <div class="block">
     <div class="block-head"><h2>Phương pháp đầu tư nổi tiếng: chạy thử trên giá thật</h2><p class="sub">Chọn tài sản, khoảng thời gian và số vốn. Trang mô phỏng từng phương pháp trên giá đóng cửa thật, tính bằng VND (tài sản USD quy đổi theo tỷ giá từng ngày), có tính phí giao dịch. Tiền chưa đầu tư được tính lãi tiết kiệm.</p></div>
     <div class="card bt-form">
@@ -491,6 +501,6 @@
 <script src="world.js?v=8"></script>
 <script src="vietnam.js?v=7"></script>
 <script src="tienich.js?v=7"></script>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
