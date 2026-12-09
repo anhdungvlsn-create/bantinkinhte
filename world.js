@@ -215,6 +215,7 @@
   function withNow(h, price, t) {
     const d = h.d.slice(), c = h.c.slice(); if (typeof price !== 'number') return { d, c };
     const ld = Math.floor(((t || Date.now()) + 7 * 3600e3) / DAY);
+    if (ld < d[d.length - 1]) return { d, c }; // giá hiện tại cũ hơn lịch sử: không ghép để tránh cú nhảy giả
     if (ld > d[d.length - 1]) { if (price !== c[c.length - 1]) { d.push(ld); c.push(price); } } else c[c.length - 1] = price;
     return { d, c };
   }

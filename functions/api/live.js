@@ -14,11 +14,16 @@ async function yahooBatch(list) {
     const def = list.find((x) => x[1] === r.symbol); const x = r.response && r.response[0]; const m = x && x.meta;
     if (!def || !m || typeof m.regularMarketPrice !== 'number') continue;
     const off = m.gmtoffset || 0; const h = pack(x.timestamp || [], ((x.indicators || {}).quote || [{}])[0].close || [], off);
-    const day = dayOf(m.regularMarketTime, off); const s = withLive(h, m.regularMarketPrice, day);
+    let day = dayOf(m.regularMarketTime, off), price = m.regularMarketPrice, t = m.regularMarketTime * 1000;
+    // giá "trực tiếp" cũ hơn phiên cuối của lịch sử (Yahoo ngừng cập nhật hoặc đổi hợp đồng, như quặng sắt TIO=F trả giá năm 2021)
+    // thì bỏ, dùng giá đóng cửa phiên cuối để không tạo cú nhảy giả trên đồ thị
+    const ld = h.d.length ? h.d[h.d.length - 1] : null;
+    if (ld !== null && day < ld) { day = ld; price = h.c[h.c.length - 1]; t = Math.max(...(x.timestamp || [0])) * 1000; }
+    const s = withLive(h, price, day);
     // giá đóng cửa phiên trước = phiên cuối cùng có ngày nhỏ hơn ngày giao dịch hiện tại
     let prev = null; for (let i = s.d.length - 1; i >= 0; i--) if (s.d[i] < day) { prev = s.c[i]; break; }
-    out.push({ k: def[0], ...meta(def[4], def[2], def[3], def[5], def[6]), name: def[2], price: m.regularMarketPrice, prev, chg: prev ? m.regularMarketPrice / prev - 1 : null,
-      t: m.regularMarketTime * 1000, src: 'Yahoo Finance', ...stats(s.d, s.c) });
+    out.push({ k: def[0], ...meta(def[4], def[2], def[3], def[5], def[6]), name: def[2], price, prev, chg: prev ? price / prev - 1 : null,
+      t, src: 'Yahoo Finance', ...stats(s.d, s.c) });
   }
   return out;
 }
