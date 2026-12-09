@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mô hình dự báo</title>
+<meta name="description" content="8 mô hình dự báo xu hướng 5 phiên cho vàng, bạc, Bitcoin, Ethereum, S&P 500, Nasdaq, Nvidia, chứng khoán Việt Nam – kiểm định trên dữ liệu thật từ đầu năm 2026.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
+<meta name="theme-color" content="#ffffff">
+<script>try { const t = localStorage.getItem('bt.nen'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=9">
+</head>
+<body>
+<div class="wrap mh">
+  <header class="top">
+    <div class="brand"><a href="/">Bản tin kinh tế</a> › Mô hình dự báo</div>
+    <h1 class="lead">8 mô hình dự báo: có mô hình nào đoán đúng xu hướng tốt hơn tung đồng xu?</h1>
+    <p class="meta">Kiểm định trên dữ liệu thật từ 01/01/2026 đến <span id="den-ngay">—</span>. Tự tính lại mỗi khi có giá mới. Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
+    <nav class="nav"><a href="#ket-luan">Kết luận</a><a href="#bang-tong">Bảng xếp hạng</a><a href="#theo-tai-san">Theo tài sản</a><a href="#theo-thang">Theo tháng</a><a href="#hieu-chinh">Độ tin cậy</a><a href="#hien-tai">Dự báo hiện tại</a><a href="#cac-mo-hinh">Các mô hình</a><a href="/">← Bản tin</a></nav>
+  </header>
+
+  <section class="verdict" id="ket-luan">
+    <h2>Kết luận</h2>
+    <div id="verdict"><p class="sk">Đang tải dữ liệu giá và chạy 8 mô hình…</p></div>
+  </section>
+
+  <section id="bang-tong">
+    <h2>Bảng xếp hạng mô hình (tất cả tài sản)</h2>
+    <p class="sub">Mỗi ngày, mỗi mô hình đưa ra xác suất "giá sau 5 phiên cao hơn hôm nay". <b>Đúng hướng</b>: xác suất trên 50% mà giá tăng, hoặc dưới 50% mà giá giảm. <b>Điểm Brier</b>: càng thấp càng tốt, tung đồng xu được 0,250. <b>So với tung đồng xu</b>: dương là giỏi hơn, âm là tệ hơn. <b>Chiến lược</b>: chỉ nắm giữ khi mô hình báo trên 50%, còn lại để tiền mặt (chưa tính phí giao dịch).</p>
+    <div class="tablewrap"><table class="tbl"><thead><tr><th>#</th><th>Mô hình</th><th class="num">Đúng hướng</th><th class="num">Điểm Brier</th><th class="num">So với tung đồng xu</th><th class="num">Lãi/lỗ chiến lược</th><th class="num">Giữ nguyên (mua và giữ)</th></tr></thead><tbody id="rank"></tbody></table></div>
+  </section>
+
+  <section id="theo-tai-san">
+    <h2>Tỷ lệ đúng hướng theo từng tài sản</h2>
+    <p class="sub">Xanh là trên 50% (tốt hơn đoán mò), đỏ là dưới 50%. Màu càng đậm càng cách xa 50%.</p>
+    <div class="tablewrap"><table class="tbl heat"><thead id="heat-head"></thead><tbody id="heat"></tbody></table></div>
+  </section>
+
+  <section id="theo-thang">
+    <h2>Tỷ lệ đúng hướng theo tháng</h2>
+    <p class="sub">Thanh xanh: tháng đó mô hình đoán đúng hướng hơn 50%; thanh đỏ: dưới 50%. Đường gạch là mức 50% (đoán mò). Tháng 12 mới có vài phiên nên kết quả chưa ổn định.</p>
+    <div class="row-ctl"><label for="sel-month">Mô hình:</label><select class="sel" id="sel-month"></select></div>
+    <div class="chart" id="chart-month"></div>
+  </section>
+
+  <section id="hieu-chinh">
+    <h2>Độ tin cậy của xác suất</h2>
+    <p class="sub">Nếu mô hình đáng tin, những lần nó nói 70% thì giá phải tăng khoảng 70% số lần, tức các chấm nằm gần đường chéo. Chấm càng to là càng nhiều lần dự báo. Chấm nằm ngang ở mức 50% nghĩa là xác suất của mô hình không mang thông tin gì.</p>
+    <div class="row-ctl"><label for="sel-cal">Mô hình:</label><select class="sel" id="sel-cal"></select></div>
+    <div class="chart" id="chart-cal"></div>
+  </section>
+
+  <section id="hien-tai">
+    <h2>Dự báo hiện tại: khả năng tăng trong 5 phiên tới</h2>
+    <p class="sub">Tính từ giá đóng cửa gần nhất. Xem cùng với bảng xếp hạng ở trên: một mô hình chưa từng thắng tung đồng xu thì con số của nó cũng không đáng tin.</p>
+    <div class="tablewrap"><table class="tbl heat"><thead id="now-head"></thead><tbody id="now"></tbody></table></div>
+  </section>
+
+  <section id="cac-mo-hinh">
+    <h2>8 mô hình hoạt động thế nào</h2>
+    <div class="model-list" id="model-list"></div>
+    <details class="card" style="margin-top:14px">
+      <summary>Phương pháp kiểm định và lưu ý</summary>
+      <ul>
+        <li><b>Không nhìn trước tương lai:</b> mỗi ngày mô hình chỉ dùng dữ liệu có đến hôm đó. Các mô hình học máy được huấn luyện lại mỗi 5 phiên, trên 250 phiên gần nhất có kết quả đã biết.</li>
+        <li><b>Dự báo:</b> giá đóng cửa sau 5 phiên giao dịch có cao hơn hôm nay không. Với Bitcoin và Ethereum (giao dịch cả cuối tuần), 5 phiên là 5 ngày.</li>
+        <li><b>Dữ liệu:</b> giá đóng cửa hằng ngày từ Google Finance. Vàng và bạc dùng quỹ GLD và SLV, chứng khoán Việt Nam dùng quỹ VNM (VanEck Vietnam, tính bằng USD) vì Google Finance không có VN-Index.</li>
+        <li><b>Kết quả có độ nhiễu:</b> các cửa sổ 5 phiên chồng lên nhau và các tài sản đi cùng chiều, nên chênh lệch vài điểm % quanh mức 50% vẫn có thể chỉ là ngẫu nhiên.</li>
+        <li><b>Chiến lược:</b> chưa tính phí giao dịch và thuế. Ngoài thị trường thì lãi bằng 0. Năm 2026 nhiều tài sản giảm mạnh, nên chiến lược đứng ngoài nhiều thường "thắng" mua và giữ.</li>
+      </ul>
+    </details>
+  </section>
+
+  <footer class="foot"><p class="note">Mã nguồn mô hình: <a href="models.js">models.js</a>. Thông tin tham khảo, không phải khuyến nghị đầu tư.</p></footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="models.js?v=7"></script>
+<script src="mo-hinh.js?v=7"></script>
+</body>
+</html>

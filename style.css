@@ -772,3 +772,30 @@ dialog::backdrop { background: rgba(0, 0, 0, .45); }
 @media (max-width: 900px) { .kt-kpis { grid-template-columns: 1fr 1fr; } }
 .kt-tbl td:nth-child(2) { min-width: 220px; }
 .kt-tbl td:first-child, .kt-tbl td:nth-child(3), .kt-tbl td:nth-child(4) { white-space: nowrap; }
+/* ---------- trang Mô hình dự báo (mo-hinh.html) ---------- */
+.mh { max-width: 1040px; }
+.mh section { margin: 0 0 52px; }
+.mh .top { padding: 12px 0 28px; margin-bottom: 36px; border-bottom: 1px solid var(--line); }
+.mh .brand { color: var(--muted); font-size: .88rem; }
+.mh .brand a { color: var(--fg); font-weight: 700; }
+.mh .meta { color: var(--muted); font-size: .88rem; margin: 0; }
+.mh .nav { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 18px; font-size: .88rem; }
+.mh .nav a { color: var(--muted); }
+.mh .nav a:hover { color: var(--fg); }
+.mh h2 { margin-bottom: 10px; }
+.mh .sub { color: var(--muted); font-size: .88rem; margin: 0 0 16px; max-width: 760px; }
+.mh .tablewrap { overflow-x: auto; }
+.mh .verdict { border-left: 2px solid var(--fg); padding-left: 20px; }
+.mh .verdict p { margin: 8px 0 0; font-size: 1.02rem; }
+.mh .sk { color: var(--muted); }
+.heat td.cell { text-align: center; font-variant-numeric: tabular-nums; }
+.row-ctl { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 4px 0 12px; font-size: .88rem; color: var(--muted); }
+select.sel { width: auto; padding: 6px 10px; border-radius: 8px; background: var(--panel); }
+.model-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0 32px; }
+.model-list .card { margin: 0; padding: 14px 0; }
+.model-list .card b { display: block; margin-bottom: 4px; }
+details.card { margin-top: 24px; }
+details.card summary { cursor: pointer; font-weight: 600; }
+details.card ul { padding-left: 1.2em; margin: 10px 0 0; display: grid; gap: 6px; color: var(--muted); font-size: .9rem; }
+.mh .foot { border-top: 1px solid var(--line); padding-top: 16px; }
+.mh-link { margin: 0; color: var(--muted); max-width: 760px; }

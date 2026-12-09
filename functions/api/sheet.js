@@ -2,7 +2,7 @@
 // Đọc 1 tab của "Sổ dự báo kinh tế" (Google Sheet chia sẻ "ai có link cũng xem được")
 // dưới dạng CSV, cache 5 phút ở edge. Chỉ cho phép các tab trong danh sách.
 const SHEET_ID = '16qlaGM7msjkN6KF34A2c2lnCk3U7SKvlfLtdotnR_bw';
-const TABS = { so_lieu: 0, du_bao: 1, ban_tin: 2, tong_ket: 3, trang: 4 };
+const TABS = { so_lieu: 0, du_bao: 1, ban_tin: 2, tong_ket: 3, trang: 4, gia_lich_su: 5 };
 
 export async function onRequestGet({ request }) {
   const url = new URL(request.url);
