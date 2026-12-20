@@ -29,6 +29,7 @@ export const YAHOO = [
   ['cocoa', 'CC=F', 'Ca cao', 'CC', 'ns', 'USD/tấn', 1], ['cotton', 'CT=F', 'Bông', 'CT', 'ns', 'US cent/pound', 1], ['cattle', 'LE=F', 'Bò sống', 'LC', 'ns', 'US cent/pound', 1],
   ['dxy', 'DX-Y.NYB', 'DXY (sức mạnh USD)', 'DXY', 'tt', 'điểm', 0], ['usdvnd', 'VND=X', 'USD/VND (liên NH)', '₫', 'tt', 'VND', 0],
   ['eurusd', 'EURUSD=X', 'EUR/USD', '€', 'tt', 'USD', 0], ['usdjpy', 'JPY=X', 'USD/JPY', '¥', 'tt', 'JPY', 0], ['usdcny', 'CNY=X', 'USD/CNY', '元', 'tt', 'CNY', 0],
+  ['usdcnh', 'CNH=X', 'USD/CNH (nhân dân tệ ngoài lãnh thổ)', 'CNH', 'tt', 'CNH', 0],
   ['usdkrw', 'KRW=X', 'USD/KRW', '₩', 'tt', 'KRW', 0], ['gbpusd', 'GBPUSD=X', 'GBP/USD', '£', 'tt', 'USD', 0], ['audusd', 'AUDUSD=X', 'AUD/USD', 'A$', 'tt', 'USD', 0],
   ['usdthb', 'THB=X', 'USD/THB', '฿', 'tt', 'THB', 0],
   ['irx', '^IRX', 'Lợi suất 3 tháng Mỹ', '3M', 'ls', '%', 0], ['fvx', '^FVX', 'Lợi suất 5 năm Mỹ', '5Y', 'ls', '%', 0], ['us10y', '^TNX', 'Lợi suất 10 năm Mỹ', '10Y', 'ls', '%', 0],

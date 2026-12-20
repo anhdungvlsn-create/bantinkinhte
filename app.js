@@ -72,6 +72,7 @@
       }).catch(fail(['points', 'signals', 'why', 'scenarios'])),
       getTab('du_bao').then((v) => { S.fc = toRows(v).filter((r) => r['Phiên'] !== 'Demo'); // dòng Demo là dự báo tạo lùi ngày, không tính vào sổ thật
       renderForecasts(); renderChecklist(); BT.emit('fc'); }).catch(fail(['track', 'pending'])),
+      getTab('luan_diem').then((v) => { S.theses = toRows(v); BT.emit('theses'); }).catch((e) => { console.error(e); S.theses = []; BT.emit('theses'); }),
       getTab('ban_tin').then((v) => { S.news = toRows(v); renderMood(); renderArchive(); BT.emit('news'); }).catch(fail(['archive', 'mood-chart'])),
     ]);
   }
