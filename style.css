@@ -833,3 +833,15 @@ select.sel { width: auto; padding: 6px 10px; border-radius: 8px; background: var
   .nh-tbl td:last-child, .th-now td:nth-child(7) { grid-column: 1 / -1; }
   .th-all td:first-child, .th-all th:first-child { position: sticky; left: 0; background: var(--bg); z-index: 1; }
 }
+
+/* ---------- thu gọn mục ---------- */
+.block-head.has-fold { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+.block-head.has-fold > h2 { flex: 1 1 auto; margin-right: auto; }
+.block-head.has-fold > .sub { flex-basis: 100%; order: 5; }
+.fold { border: 1px solid var(--line); background: none; color: var(--muted); font: inherit; font-size: .8rem; padding: 3px 10px; border-radius: 999px; cursor: pointer; }
+.fold:hover { color: var(--fg); border-color: var(--muted); }
+.block.folded > :not(.block-head) { display: none !important; }
+.block.folded > .block-head { margin-bottom: 0; }
+.block.folded { padding-bottom: 8px; }
+.more-rows { display: block; margin: 8px 0 0; }
+.tbl tr[hidden] { display: none !important; }

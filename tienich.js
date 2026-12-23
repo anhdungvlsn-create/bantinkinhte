@@ -139,7 +139,7 @@
   let mode = 'go', items = [], shown = [], sel = 0;
   const NHOM = ['Trang', 'Tài sản', 'Cổ phiếu', 'Sự kiện', 'Thuật ngữ'];
   const PHO_BIEN = ['vnindex', 'sjc', 'xau', 'usdvnd', 'btc', 'spx'];
-  const goHash = (h) => { if (location.hash === '#' + h) { const e = document.getElementById(h); if (e) e.scrollIntoView(); else scrollTo(0, 0); } else location.hash = h; };
+  const goHash = (h) => { if (BT.unfold) BT.unfold(document.getElementById(h)); if (location.hash === '#' + h) { const e = document.getElementById(h); if (e) e.scrollIntoView(); else scrollTo(0, 0); } else location.hash = h; };
 
   function buildIndex() {
     const out = [];

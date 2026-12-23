@@ -164,6 +164,20 @@
   BT.thHold = () => HOLD;
   BT.thHoldTxt = holdTxt;
 
+  // bảng dài: hiện n dòng đầu, nút Xem thêm / Thu gọn (nhớ trên máy này)
+  const full = new Set(store.get('th.full', []));
+  function limit(tb, n) {
+    if (!tb) return;
+    const id = tb.id, rows = [...tb.children], wrap = tb.closest('.tablewrap'); let b = $(id + '-more');
+    rows.forEach((r, i) => { r.hidden = !full.has(id) && i >= n; });
+    if (rows.length <= n) { if (b) b.remove(); return; }
+    if (!b) {
+      b = mk('button', 'linkish more-rows'); b.type = 'button'; b.id = id + '-more'; wrap.after(b);
+      b.onclick = () => { if (full.has(id)) full.delete(id); else full.add(id); store.set('th.full', [...full]); limit(tb, n); if (!full.has(id)) wrap.scrollIntoView({ block: 'nearest' }); };
+    }
+    b.textContent = full.has(id) ? 'Thu gọn bảng' : 'Xem thêm ' + (rows.length - n) + ' dòng';
+  }
+
   function renderRate(rated) {
     // thành tích chung của luật, gộp mọi tài sản
     const pool = { all: [] }; LABELS.forEach((l) => { pool[l.id] = []; });
@@ -191,6 +205,7 @@
         td('num muted', p.n ? String(p.n) : '0', 'Số ngày có nhãn'), td('num muted', pct0(r.base.win) + ' · ' + fmtPct(r.base.ret, 1), 'Mua ngày bất kỳ'));
       return tr;
     }));
+    limit(tb, 12);
     const cnt = $('nh-count'); if (cnt) cnt.textContent = String(list.length);
     // dòng tóm tắt ở trang Hôm nay
     const home = $('nh-home');
@@ -226,6 +241,8 @@
       return tr;
     }));
 
+    limit(tb, 10);
+
     // bảng tổng: mỗi tín hiệu từng đúng bao nhiêu với từng tài sản
     const hh = mk('tr'); hh.append(mk('th', '', 'Tài sản'), mk('th', 'num', 'Mua ngày bất kỳ'), ...SIGNALS.map((s) => mk('th', 'num', s.ten)));
     $('th-all-head').replaceChildren(hh);
@@ -240,6 +257,7 @@
       });
       return tr;
     }));
+    limit($('th-all'), 12);
     $('th-list').replaceChildren(...SIGNALS.map((s) => { const c = mk('div', 'card'); c.append(mk('b', '', s.ten), mk('div', 'note', s.mo_ta)); return c; }));
   }
 
