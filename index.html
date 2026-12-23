@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="style.css?v=29">
+<link rel="stylesheet" href="style.css?v=30">
 <script>try { const t = localStorage.getItem('bt.nen'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
@@ -336,10 +336,22 @@
     <p class="note">Số là tỷ lệ số ngày giá cao hơn sau <span data-hold3>3 tháng</span>, tính trên 6 năm. Xanh: hơn mua ngày bất kỳ ít nhất 5 điểm, đỏ: kém hơn, nhạt: dưới 20 ngày nên chưa kết luận được. Kiểm riêng 4 năm đầu và 2 năm cuối trên cả 44 tài sản: nhiều phương pháp cùng báo mua không tốt hơn bao nhiêu so với riêng RSI dưới 30, vì các phương pháp bắt đáy thường báo cùng lúc. Đổi thời gian giữ ở mục Tín hiệu mua theo luật. Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
   </div>
   <div class="block" id="nen-gia">
-    <div class="block-head row"><h2>Nền giá, bùng nổ khối lượng, VCP, cốc tay cầm, Darvas và pocket pivot</h2><input class="sel ng-k" id="ng-k" list="ng-list" placeholder="Mã cổ phiếu" aria-label="Mã cổ phiếu" autocomplete="off" spellcheck="false"><datalist id="ng-list"></datalist></div>
-    <p class="mh-lead">Dò các mẫu hình mua quen thuộc trên giá và khối lượng cổ phiếu Việt Nam: nền giá tích lũy rồi bùng nổ với khối lượng lớn, test lại đỉnh nền (test 1, test 2), VCP (các nhịp điều chỉnh nông dần), cốc tay cầm, hộp Darvas và pocket pivot. Bấm vào biểu đồ để xem từng phiên.</p>
-    <div class="chart-tools"><div class="seg" id="ng-range"><button type="button" data-v="182">6T</button><button type="button" data-v="365">1N</button><button type="button" data-v="730">2N</button></div></div>
-    <p class="note ng-legend">Ô xanh là nền giá, ô cam là hộp Darvas, đường cong là cốc (viền đứt: đang hình thành). Nhãn dưới nến: <b>B</b> bùng nổ khỏi nền, <b>T1</b> <b>T2</b> test, <b>×</b> phá nền thất bại, <b>V</b> vượt điểm mua VCP, <b>C</b> vượt điểm mua cốc, <b>D</b> phá hộp Darvas. Chấm xanh là phiên bật lên sau test, hình thoi trên cột khối lượng là pocket pivot. Hai đường liền là MA50 và MA200, đường đứt ở khung khối lượng là trung bình 50 phiên. Đường ngang xanh và đỏ là điểm mua và mức cắt lỗ 7% của mẫu hình hiện tại.</p>
+    <div class="block-head row"><h2>Nền giá, bùng nổ khối lượng, test và pocket pivot</h2><input class="sel ng-k" id="ng-k" list="ng-list" placeholder="Mã cổ phiếu" aria-label="Mã cổ phiếu" autocomplete="off" spellcheck="false"><datalist id="ng-list"></datalist></div>
+    <ul class="tt-list tt-intro ng-goc">
+      <li><b>Nền giá:</b> giá đi ngang tích lũy 30–120 phiên, biên độ không quá 20%.</li>
+      <li><b>Bùng nổ:</b> đóng cửa vượt đỉnh nền, tăng từ 3%, khối lượng gấp 1,5 lần trung bình.</li>
+      <li><b>Test 1, test 2:</b> giá lùi về sát đỉnh nền cũ với khối lượng thấp, rồi bật lên.</li>
+      <li><b>Pocket pivot:</b> phiên tăng có khối lượng lớn hơn mọi phiên giảm trong 10 phiên trước.</li>
+    </ul>
+    <div class="chart-tools"><div class="seg" id="ng-range"><button type="button" data-v="182">6T</button><button type="button" data-v="365">1N</button><button type="button" data-v="730">2N</button></div><label class="ng-them"><input type="checkbox" id="ng-them"> Hiện thêm VCP, cốc tay cầm, Darvas, MA50/MA200</label></div>
+    <ul class="tt-list tt-intro ng-legend">
+      <li>Ô xanh: nền giá (viền đứt là nền đang hình thành).</li>
+      <li><b>B</b> bùng nổ khỏi nền, <b>T1</b> <b>T2</b> test, <b>×</b> phá nền thất bại.</li>
+      <li>Chấm xanh: phiên bật lên sau test. Hình thoi trên cột khối lượng: pocket pivot.</li>
+      <li>Đường đứt ở khung khối lượng: trung bình 50 phiên.</li>
+      <li>Đường ngang xanh, đỏ: điểm mua và mức cắt lỗ 7%.</li>
+      <li class="ng-them-only">Khi bật thêm: ô cam là hộp Darvas, đường cong là cốc, <b>V</b> <b>C</b> <b>D</b> là vượt điểm mua VCP, cốc, Darvas; hai đường liền là MA50, MA200.</li>
+    </ul>
     <div class="chart ng-chart" id="ng-chart"><span class="sk sk-line"></span></div>
     <p class="ng-now" id="ng-now"></p>
     <div class="ng-hist" id="ng-hist"></div>
@@ -364,7 +376,15 @@
     <p class="note">Kiểm ngày 23/12/2026 trên 711 mã HOSE, HNX, 6 năm giá ngày, chỉ tính mã có giá trị giao dịch từ 1 tỷ đồng/phiên. Mua giá đóng cửa ở phiên có điểm mua, bán theo từng cách, mức cắt lỗ và chốt lời tính trên giá đóng cửa. Hạng xếp theo lời trung bình mỗi lệnh ở 4 năm đầu; cột 2 năm cuối là phần kiểm lại trên dữ liệu chưa dùng để xếp. Chưa trừ phí và thuế (khoảng 0,3–0,4% mỗi lệnh mua bán). Bấm tiêu đề cột để sắp xếp.</p>
     <div class="card tablewrap"><table class="tbl ng-tbl ng-rank"><thead><tr id="ng-rank-head"><th class="num" data-s="hang">Hạng</th><th>Mẫu hình</th><th>Cách bán</th><th class="num" data-s="n">Số lệnh</th><th class="num" data-s="w">Tỷ lệ lời</th><th class="num" data-s="a">Lời TB 4 năm đầu</th><th class="num" data-s="b">Lời TB 2 năm cuối</th><th class="num" data-s="hon">Hơn mua bừa (2 năm cuối)</th><th class="num" data-s="ngay">Giữ TB</th></tr></thead><tbody id="ng-rank"></tbody></table></div>
     <button type="button" class="btn ghost more" id="ng-rank-more" hidden></button>
-    <p class="note">Đọc kết quả cho thật: VCP đứng đầu bảng này nhưng chỉ có khoảng 160 lần trong 4 năm, và khi chấm lại 5 năm gần nhất (mục cuối) thì VCP không còn hơn mua ngày bất kỳ: lợi thế của nó chủ yếu đến từ 2020–2021. Bùng nổ khỏi nền và pocket pivot ổn định hơn qua các giai đoạn. Pocket pivot có nhiều mẫu nhất và giữ được lợi thế khoảng +2% so với mua ngày bất kỳ ở 2 năm cuối. Bật lên sau test 1 gần như không hơn mua bừa. Cắt lỗ 7% không làm lời trung bình cao hơn một cách ổn định mà chủ yếu giới hạn mỗi lệnh thua ở khoảng 7%, đổi lại tỷ lệ lệnh có lời giảm còn 30–40%. Chốt lời sớm ở 20% làm lời trung bình thấp đi vì cắt mất các cú tăng mạnh. Mẫu có dưới 100 lệnh ghi "ít mẫu", kết quả có thể do may rủi. Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
+    <ul class="tt-list tt-intro">
+      <li>Bùng nổ khỏi nền và pocket pivot ổn định nhất qua các giai đoạn.</li>
+      <li>Pocket pivot nhiều mẫu nhất, hơn mua ngày bất kỳ khoảng 2% ở 2 năm cuối.</li>
+      <li>Bật lên sau test 1 gần như không hơn mua bừa.</li>
+      <li>Cắt lỗ 7% chủ yếu giới hạn mỗi lệnh thua, không làm lời trung bình cao hơn.</li>
+      <li>Chốt lời sớm ở 20% làm lời trung bình thấp đi.</li>
+      <li class="ng-them-only">VCP đứng đầu 4 năm đầu nhưng ít mẫu, chấm lại 5 năm gần nhất thì không hơn mua ngày bất kỳ.</li>
+      <li>Dưới 100 lệnh ghi "ít mẫu", có thể do may rủi. Thông tin tham khảo, không phải khuyến nghị đầu tư.</li>
+    </ul>
     <h3>Nhật ký chấm thật từ 23/12/2026</h3>
     <p class="note">Mỗi điểm mua của các mẫu hình trên, xuất hiện từ ngày 23/12/2026 (ngày chốt luật), được chấm bằng giá đóng cửa sau 60 phiên. Luật không đổi nên đây là kết quả thật, không phải kiểm lại quá khứ. Nhật ký tính lại từ giá mỗi lần quét, nên cần bấm "Quét toàn sàn" ở trên.</p>
     <div class="nh-perf ng-nk-sum" id="ng-nk-sum"></div>
@@ -618,6 +638,6 @@
 <script src="world.js?v=12"></script>
 <script src="vietnam.js?v=7"></script>
 <script src="tienich.js?v=12"></script>
-<script src="app.js?v=29"></script>
+<script src="app.js?v=30"></script>
 </body>
 </html>

@@ -211,7 +211,10 @@
   const BT = root.BT;
   const { $, mk, css, store, fmtVnd, fmtPct, fmtDay, dayDate, S, toast } = BT;
   const cache = {}; // mã -> dữ liệu 2 năm cho biểu đồ
-  const st = { k: store.get('ng.k', 'FPT'), range: store.get('ng.r', 365), f: 'all', ng: null, sort: null, dir: -1 };
+  const st = { k: store.get('ng.k', 'FPT'), range: store.get('ng.r', 365), f: 'all', ng: null, sort: null, dir: -1, them: store.get('ng.them', false) };
+  // mặc định chỉ hiện phương pháp gốc (nền giá, bùng nổ, test, pocket pivot); VCP, cốc, Darvas, MA50/MA200 bật thêm khi cần
+  const okSt = (s) => st.them || !['vcp', 'coc', 'hop', 'pha'].includes(s);
+  const okLoai = (l) => st.them || !['vcp', 'coc', 'dv'].includes(l);
   const STAGE = { nen: 'Đang tích lũy', bo: 'Vừa bùng nổ', t1: 'Đang test lần 1', t2: 'Đang test lần 2', pp: 'Pocket pivot', vcp: 'VCP gần điểm mua', coc: 'Cốc tay cầm', hop: 'Trong hộp Darvas', pha: 'Vượt điểm mua' };
   const KIND = { vcp: 'VCP', coc: 'cốc tay cầm', dv: 'hộp Darvas' };
   const LOAI = { bo: 'Bùng nổ khỏi nền', phang: 'Bùng nổ khỏi nền phẳng', t1: 'Bật lên sau test 1', t2: 'Bật lên sau test 2', vcp: 'Vượt điểm mua VCP', coc: 'Vượt điểm mua cốc tay cầm', dv: 'Phá hộp Darvas', pp: 'Pocket pivot' };
@@ -246,7 +249,8 @@
   function describe(x, ev) {
     const { out, liq } = stageNow(x, ev);
     if (!(liq >= P.minValue)) return 'Thanh khoản 20 phiên chỉ ' + ty(liq || 0) + '/phiên, dưới mức 1 tỷ nên bộ dò bỏ qua.';
-    return out.length ? out.map(detail).join(' ') : 'Hiện không ở giai đoạn nào: chưa có nền giá hay mẫu hình đủ chặt, không vừa vượt điểm mua, không có pocket pivot.';
+    const o2 = out.filter((o) => okSt(o.st));
+    return o2.length ? o2.map(detail).join(' ') : 'Hiện không ở giai đoạn nào: chưa có nền giá hay mẫu hình đủ chặt, không vừa vượt điểm mua, không có pocket pivot.';
   }
 
   // ---------- biểu đồ nến + khối lượng ----------
@@ -270,11 +274,11 @@
       .attr('fill', col).attr('opacity', dash ? 0.14 : 0.08).attr('stroke', col).attr('stroke-dasharray', dash ? '4 3' : null);
     // nền giá (xanh), hộp Darvas (cam), đường cốc
     ev.bo.filter((b) => b.i > i0).forEach((b) => box(b.from, b.i - 1, b.low, b.top, acc));
-    ev.dv.filter((b) => b.i > i0).forEach((b) => box(b.from, b.i - 1, b.bot, b.top, c5));
-    if (ev.box && ev.box.from >= i0) box(ev.box.from, n - 1, ev.box.bot, ev.box.top, c5, true);
+    if (st.them) ev.dv.filter((b) => b.i > i0).forEach((b) => box(b.from, b.i - 1, b.bot, b.top, c5));
+    if (st.them && ev.box && ev.box.from >= i0) box(ev.box.from, n - 1, ev.box.bot, ev.box.top, c5, true);
     const nen = now.out.find((o) => o.st === 'nen'); if (nen) { const b = baseAt(x, n - 1); box(b.from, n - 1, b.low, b.top, acc, true); }
     const cupLine = (c, dash) => { if (c.a < i0) return; svg.append('path').attr('d', d3.line().curve(d3.curveBasis)([[cx(c.a), Y(x.h[c.a])], [cx(c.m), Y(x.l[c.m])], [cx(c.b), Y(x.h[c.b])]])).attr('fill', 'none').attr('stroke', c3).attr('stroke-width', 1.5).attr('stroke-dasharray', dash ? '4 3' : null); };
-    ev.cup.forEach((c) => cupLine(c)); const cupNow = cupAt(x, n - 1); if (cupNow) cupLine(cupNow, true);
+    if (st.them) { ev.cup.forEach((c) => cupLine(c)); const cupNow = cupAt(x, n - 1); if (cupNow) cupLine(cupNow, true); }
     // nến và cột khối lượng
     const g = svg.append('g');
     I.forEach((i) => {
@@ -284,7 +288,7 @@
       g.append('rect').attr('x', X(i)).attr('width', bw).attr('y', Y2(x.v[i])).attr('height', y2t + H2 - Y2(x.v[i])).attr('fill', col).attr('opacity', 0.45);
     });
     // MA50, MA200 trên giá; trung bình khối lượng 50 phiên
-    [[50, css('--c2')], [200, css('--c4')]].forEach(([k, col]) => {
+    (st.them ? [[50, css('--c2')], [200, css('--c4')]] : []).forEach(([k, col]) => {
       const pts = I.filter((i) => p.ma[k][i] !== null).map((i) => [cx(i), Y(p.ma[k][i])]);
       if (pts.length > 1) svg.append('path').attr('d', d3.line()(pts)).attr('fill', 'none').attr('stroke', col).attr('stroke-width', 1.3).attr('opacity', 0.85);
     });
@@ -293,7 +297,7 @@
     // nhãn dưới nến: B bùng nổ, T1 T2 test, × thất bại, V VCP, C cốc, D Darvas; chấm xanh bật lên sau test; hình thoi pocket pivot
     const lab = (i, t, col) => { if (i < i0) return; svg.append('text').attr('x', cx(i)).attr('y', Y(x.l[i]) + 15).attr('text-anchor', 'middle').attr('font-size', 11).attr('font-weight', 700).attr('fill', col).text(t); };
     ev.bo.forEach((b) => { lab(b.i, 'B', acc); b.tests.forEach((t, q) => lab(t.j, 'T' + (q + 1), c3)); if (b.fail) lab(b.fail, '×', dn); });
-    ev.vcp.forEach((v) => lab(v.i, 'V', css('--c6'))); ev.cup.forEach((v) => lab(v.i, 'C', c3)); ev.dv.forEach((v) => lab(v.i, 'D', c5));
+    if (st.them) ev.vcp.forEach((v) => lab(v.i, 'V', css('--c6'))); if (st.them) { ev.cup.forEach((v) => lab(v.i, 'C', c3)); ev.dv.forEach((v) => lab(v.i, 'D', c5)); }
     const buys = ev.t1.concat(ev.t2).map((t) => t.buy).filter((i) => i !== null && i >= i0);
     svg.append('g').selectAll('circle').data(buys).join('circle').attr('cx', cx).attr('cy', (i) => Y(x.h[i]) - 8).attr('r', 3.5).attr('fill', up);
     svg.append('g').selectAll('path').data(ev.pp.filter((i) => i >= i0)).join('path').attr('d', d3.symbol(d3.symbolDiamond, 34)).attr('transform', (i) => 'translate(' + cx(i) + ',' + (Y2(x.v[i]) - 7) + ')').attr('fill', css('--c6'));
@@ -311,7 +315,7 @@
     const tip = mk('div', 'tip'); tip.hidden = true; host.appendChild(tip);
     const vl = svg.append('line').attr('y1', 10).attr('y2', y2t + H2).attr('stroke', axis).attr('stroke-dasharray', '3 3').style('display', 'none');
     const tagsAt = {};
-    entries(ev).forEach((e) => (tagsAt[e.i] = tagsAt[e.i] || []).push(LOAI[e.loai]));
+    entries(ev).filter((e) => okLoai(e.loai)).forEach((e) => (tagsAt[e.i] = tagsAt[e.i] || []).push(LOAI[e.loai]));
     ev.bo.forEach((b) => { b.tests.forEach((t, q) => (tagsAt[t.j] = tagsAt[t.j] || []).push('Test lần ' + (q + 1))); if (b.fail) (tagsAt[b.fail] = tagsAt[b.fail] || []).push('Phá nền thất bại'); });
     svg.append('rect').attr('x', m.l).attr('y', 10).attr('width', w - m.l - m.r).attr('height', y2t + H2 - 10).attr('fill', 'transparent')
       .on('pointermove', (e) => {
@@ -326,7 +330,7 @@
   // điểm mua để vẽ và để máy tính khối lượng dùng: ưu tiên mẫu hình đang chờ, rồi lần vượt gần nhất
   const ORD = ['vcp', 'coc', 'hop', 'pha', 'bo', 't1', 't2', 'nen'];
   // chỉ dùng điểm mua khi giá chưa vượt quá 5% trên điểm mua, xa hơn thì coi như đã lỡ
-  function buyPoint(now) { for (const s of ORD) { const o = now.out.find((z) => z.st === s); const g = o && (o.gain !== undefined ? o.gain : o.dist); if (o && o.pivot && g <= 0.05) return o.pivot; } return null; }
+  function buyPoint(now) { for (const s of ORD) { const o = okSt(s) && now.out.find((z) => z.st === s); const g = o && (o.gain !== undefined ? o.gain : o.dist); if (o && o.pivot && g <= 0.05) return o.pivot; } return null; }
 
   // ---------- máy tính khối lượng mua theo rủi ro ----------
   const parse = (s) => { const v = parseFloat(String(s).replace(/\s/g, '').replace(/\./g, '').replace(',', '.')); return isFinite(v) ? v : null; };
@@ -408,18 +412,20 @@
   const ACTIVE = { bo: 1, pha: 1, t1: 1, t2: 1, pp: 1 };
   function renderRows() {
     const tb = $('ng-tbl'); if (!tb || !rows) return;
-    const cnt = {}; rows.forEach((r) => { cnt[grp(r.o.st)] = (cnt[grp(r.o.st)] || 0) + 1; });
-    const F = [['all', 'Tất cả'], ['bo', 'Vừa vượt điểm mua'], ['test', 'Đang test'], ['pp', 'Pocket pivot'], ['mau', 'VCP, cốc, Darvas đang chờ'], ['nen', 'Đang tích lũy']];
-    $('ng-filter').replaceChildren(...F.map(([v, l]) => { const b = mk('button', 'chip' + (st.f === v ? ' on' : ''), l + ' (' + (v === 'all' ? rows.length : cnt[v] || 0) + ')'); b.type = 'button'; b.onclick = () => { st.f = v; renderRows(); }; return b; }));
+    const R0 = rows.filter((r) => okSt(r.o.st));
+    const cnt = {}; R0.forEach((r) => { cnt[grp(r.o.st)] = (cnt[grp(r.o.st)] || 0) + 1; });
+    const F = [['all', 'Tất cả'], ['bo', st.them ? 'Vừa vượt điểm mua' : 'Vừa bùng nổ'], ['test', 'Đang test'], ['pp', 'Pocket pivot'], ['mau', 'VCP, cốc, Darvas đang chờ'], ['nen', 'Đang tích lũy']].filter(([v]) => st.them || v !== 'mau');
+    if (!st.them && st.f === 'mau') st.f = 'all';
+    $('ng-filter').replaceChildren(...F.map(([v, l]) => { const b = mk('button', 'chip' + (st.f === v ? ' on' : ''), l + ' (' + (v === 'all' ? R0.length : cnt[v] || 0) + ')'); b.type = 'button'; b.onclick = () => { st.f = v; renderRows(); }; return b; }));
     // ngành có nhiều tín hiệu mua đang xảy ra
-    const byNg = d3.rollups(rows.filter((r) => ACTIVE[r.o.st] && r.ng), (a) => new Set(a.map((r) => r.k)).size, (r) => r.ng).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    const byNg = d3.rollups(R0.filter((r) => ACTIVE[r.o.st] && r.ng), (a) => new Set(a.map((r) => r.k)).size, (r) => r.ng).sort((a, b) => b[1] - a[1]).slice(0, 8);
     const sec = $('ng-nganh');
     if (sec) {
       sec.replaceChildren(...(byNg.length ? [mk('span', 'muted', 'Ngành nhiều mã đang có tín hiệu mua: ')] : []), ...byNg.map(([ng, c]) => { const b = mk('button', 'chip' + (st.ng === ng ? ' on' : ''), ng + ' ' + c); b.type = 'button'; b.onclick = () => { st.ng = st.ng === ng ? null : ng; renderRows(); }; return b; }));
     }
     const ord = { pha: 0, bo: 0, t1: 1, t2: 2, pp: 3, vcp: 4, coc: 5, hop: 6, nen: 7 };
     const key = { ma: (r) => r.k, st: (r) => ord[r.o.st], ng: (r) => r.ng, rs: (r) => (r.rs === undefined || r.rs === null ? -1 : r.rs), gia: (r) => r.gia, liq: (r) => r.liq };
-    const L = rows.filter((r) => (st.f === 'all' || grp(r.o.st) === st.f) && (!st.ng || r.ng === st.ng))
+    const L = R0.filter((r) => (st.f === 'all' || grp(r.o.st) === st.f) && (!st.ng || r.ng === st.ng))
       .sort(st.sort ? (a, b) => { const p = key[st.sort](a), q = key[st.sort](b); return (p < q ? -1 : p > q ? 1 : 0) * st.dir; } : (a, b) => ord[a.o.st] - ord[b.o.st] || b.liq - a.liq);
     document.querySelectorAll('#ng-head th[data-s]').forEach((th) => { th.classList.toggle('on', th.dataset.s === st.sort); th.dataset.dir = th.dataset.s === st.sort ? (st.dir > 0 ? '↑' : '↓') : ''; });
     if (!L.length) { const tr = mk('tr'); const c = mk('td', 'muted', scanning ? 'Đang quét…' : 'Không có mã nào ở giai đoạn này.'); c.colSpan = 7; tr.appendChild(c); tb.replaceChildren(tr); return; }
@@ -433,11 +439,11 @@
   }
   function renderJournal() {
     const el = $('ng-nk'), sum = $('ng-nk-sum'); if (!el || !journal) return;
-    const done = journal.filter((j) => j.xong);
+    const J = journal.filter((j) => okLoai(j.loai)); const done = J.filter((j) => j.xong);
     const by = d3.rollups(done, (a) => ({ n: a.length, w: a.filter((j) => j.c > j.gia).length / a.length, avg: d3.mean(a, (j) => j.c / j.gia - 1) }), (j) => j.loai);
-    sum.replaceChildren(mk('span', '', 'Từ 23/12/2026 có ' + journal.length + ' điểm mua, ' + done.length + ' đã đủ 60 phiên để chấm. '),
+    sum.replaceChildren(mk('span', '', 'Từ 23/12/2026 có ' + J.length + ' điểm mua, ' + done.length + ' đã đủ 60 phiên để chấm. '),
       ...(by.length ? by.map(([l, s]) => mk('span', 'chip stk ' + (s.avg > 0 ? 'up' : 'down'), LOAI[l] + ': ' + s.n + ' lần, ' + pc0(s.w) + ' có lời, TB ' + fmtPct(s.avg, 1))) : [mk('span', 'muted', 'Chưa có điểm mua nào đủ 60 phiên.')]));
-    const L = journal.slice().sort((a, b) => b.d - a.d || a.k.localeCompare(b.k));
+    const L = J.slice().sort((a, b) => b.d - a.d || a.k.localeCompare(b.k));
     if (!L.length) { el.replaceChildren(mk('tr', '', '')); el.firstChild.appendChild(Object.assign(mk('td', 'muted', 'Chưa có điểm mua nào từ 23/12/2026.'), { colSpan: 6 })); return; }
     const td = (c, t, l) => { const e = mk('td', c, t); if (l) e.dataset.l = l; return e; };
     const rowsEl = L.map((j) => {
@@ -491,7 +497,7 @@
   }
   function render5() {
     const tb = $('ng-5y-tbl'); if (!tb || !all5) return;
-    const S5 = summarize(all5), yrs = [...new Set(all5.map((j) => nam(j.d)))].sort();
+    const A5 = all5.filter((j) => okLoai(j.loai)); const S5 = summarize(A5), yrs = [...new Set(A5.map((j) => nam(j.d)))].sort();
     $('ng-5y-head').replaceChildren(...['Điểm mua', 'Số lần', 'Tỷ lệ lời', 'Lời TB', 'Trung vị', 'Nếu cắt lỗ 7%'].concat(yrs.map((y) => 'Năm ' + y)).map((t, i) => mk('th', i ? 'num' : '', t)));
     const bk = S5.find(([l]) => l === 'bk');
     const rows = S5.slice().sort((a, b) => (a[0] === 'bk' ? -1 : b[0] === 'bk' ? 1 : b[1].avg - a[1].avg));
@@ -504,7 +510,8 @@
     // danh sách từng lần
     const F = [['all', 'Tất cả']].concat(Object.keys(LOAI).filter((l) => S5.some(([z]) => z === l)).map((l) => [l, LOAI[l]]));
     $('ng-5y-f').replaceChildren(...F.map(([v, t]) => { const b = mk('button', 'chip' + (f5.loai === v ? ' on' : ''), t); b.type = 'button'; b.onclick = () => { f5.loai = v; f5.show = 50; render5(); }; return b; }));
-    const L = all5.filter((j) => j.loai !== 'bk' && (f5.loai === 'all' || j.loai === f5.loai)).sort((a, b) => b.d - a.d || a.k.localeCompare(b.k));
+    if (!okLoai(f5.loai)) f5.loai = 'all';
+    const L = A5.filter((j) => j.loai !== 'bk' && (f5.loai === 'all' || j.loai === f5.loai)).sort((a, b) => b.d - a.d || a.k.localeCompare(b.k));
     $('ng-5y-list').replaceChildren(...L.slice(0, f5.show).map((j) => {
       const tr = mk('tr', 'click'); tr.onclick = () => BT.openNenGia(j.k);
       tr.append(td5('ma', j.k), td5('', LOAI[j.loai], 'Điểm mua'), td5('', fmtDay(j.d), 'Ngày'), td5('num', fmtVnd(j.gia), 'Giá lúc đó'), td5('num ' + cls(j.r), fmtPct(j.r, 1), 'Sau 60 phiên'), td5('num ' + cls(j.r7), fmtPct(j.r7, 1), 'Nếu cắt lỗ 7%'));
@@ -521,7 +528,7 @@
     (cache5[k] ? Promise.resolve(cache5[k]) : get(k, 6).then((s) => (cache5[k] = s[k] || null))).then((x) => {
       if (my !== seq5) return;
       if (!x || x.c.length < 260) { el.replaceChildren(); return; }
-      const L = grade(k, x, scan(x)), E = L.filter((j) => j.loai !== 'bk'), B = L.filter((j) => j.loai === 'bk');
+      const L = grade(k, x, scan(x)), E = L.filter((j) => j.loai !== 'bk' && okLoai(j.loai)), B = L.filter((j) => j.loai === 'bk');
       const st = (a) => (a.length ? pc0(a.filter((j) => j.r > 0).length / a.length) + ' có lời, TB ' + fmtPct(d3.mean(a, (j) => j.r), 1) : '—');
       const head = mk('p', '', '');
       head.append(mk('b', '', k + ' trong 5 năm qua: '), document.createTextNode(E.length ? E.length + ' điểm mua đã đủ 60 phiên, ' + st(E) + ' sau 60 phiên (mua ngày bất kỳ: ' + st(B) + ').' : 'chưa có điểm mua nào đủ 60 phiên.'));
@@ -544,7 +551,7 @@
   function renderRank() {
     const tb = $('ng-rank'); if (!tb) return;
     const base = {}; RANK.filter((r) => r[0] === 'batky').forEach((r) => (base[r[1]] = r));
-    const L = RANK.filter((r) => r[0] !== 'batky').map((r) => ({ r, a: r[4], w: r[3], b: r[9], wb: r[8], n: r[2], hon: r[9] - (base[r[1]] || base.giu)[9], ngay: r[6] }));
+    const L = RANK.filter((r) => r[0] !== 'batky' && (st.them || !['vcp', 'darvas', 'coc'].includes(r[0]))).map((r) => ({ r, a: r[4], w: r[3], b: r[9], wb: r[8], n: r[2], hon: r[9] - (base[r[1]] || base.giu)[9], ngay: r[6] }));
     const ranked = L.slice().sort((p, q) => q.a - p.a); ranked.forEach((o, i) => (o.hang = i + 1));
     const S2 = L.slice().sort((p, q) => ((p[rk.sort] < q[rk.sort] ? -1 : p[rk.sort] > q[rk.sort] ? 1 : 0) * rk.dir));
     document.querySelectorAll('#ng-rank-head th[data-s]').forEach((th) => { th.classList.toggle('on', th.dataset.s === rk.sort); th.dataset.dir = th.dataset.s === rk.sort ? (rk.dir > 0 ? '↑' : '↓') : ''; });
@@ -593,7 +600,10 @@
     document.querySelectorAll('#ng-head th[data-s]').forEach((th) => th.addEventListener('click', () => { const s = th.dataset.s; if (st.sort === s) st.dir = -st.dir; else { st.sort = s; st.dir = s === 'ma' || s === 'ng' || s === 'st' ? 1 : -1; } renderRows(); }));
     document.querySelectorAll('#ng-rank-head th[data-s]').forEach((th) => th.addEventListener('click', () => { const s = th.dataset.s; if (rk.sort === s) rk.dir = -rk.dir; else { rk.sort = s; rk.dir = s === 'hang' ? 1 : -1; } renderRank(); }));
     const more = $('ng-rank-more'); if (more) more.addEventListener('click', () => { rk.all = !rk.all; renderRank(); });
-    bindCalc(); renderRank();
+    const them = $('ng-them'), blk = $('nen-gia');
+    const setThem = () => { if (them) them.checked = st.them; if (blk) blk.classList.toggle('them', st.them); };
+    if (them) them.addEventListener('change', () => { st.them = them.checked; store.set('ng.them', st.them); setThem(); render(); renderRows(); renderJournal(); render5(); renderRank(); });
+    setThem(); bindCalc(); renderRank();
     $('ng-5y').addEventListener('click', run5);
     $('ng-5y-more').addEventListener('click', () => { f5.show += 50; render5(); });
     let drawn = false;
