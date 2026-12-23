@@ -122,6 +122,8 @@
       svg.append('path').datum(ser[0].pts).attr('fill', `url(#${id})`).attr('d', d3.area().x((p) => x(p.x)).y0(h - m.b).y1((p) => y(p.v)));
     }
     ser.forEach((s) => svg.append('path').datum(s.pts).attr('fill', 'none').attr('stroke', s.c).attr('stroke-width', s.w || 2).attr('stroke-dasharray', s.dash || null).attr('stroke-linejoin', 'round').attr('d', d3.line().x((p) => x(p.x)).y((p) => y(p.v))));
+    // chấm đánh dấu (ví dụ ngày có tín hiệu mua): o.marks = [{ x, v, c }]
+    if (o.marks && o.marks.length) svg.append('g').selectAll('circle').data(o.marks).join('circle').attr('cx', (p) => x(p.x)).attr('cy', (p) => y(p.v)).attr('r', 4).attr('fill', (p) => p.c).attr('stroke', css('--panel')).attr('stroke-width', 1.5);
     const vline = svg.append('line').attr('y1', m.t).attr('y2', h - m.b).attr('stroke', css('--axis')).attr('stroke-dasharray', '3 3').style('display', 'none');
     const dots = svg.append('g').selectAll('circle').data(ser).join('circle').attr('r', 4.5).attr('fill', (s) => s.c).attr('stroke', css('--panel')).attr('stroke-width', 2).style('display', 'none');
     const tip = mk('div', 'tip'); tip.hidden = true; host.appendChild(tip);

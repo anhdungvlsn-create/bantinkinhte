@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=15">
 <script>try { const t = localStorage.getItem('bt.nen'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
@@ -300,20 +300,20 @@
 <!-- ============ CHIẾN LƯỢC ============ -->
 <section class="view" id="v-chien-luoc" data-v="chien-luoc" hidden>
   <div class="block" id="nhan">
-    <div class="block-head"><h2>Tín hiệu mua theo luật</h2></div>
-    <p class="mh-lead">Mỗi tài sản được gắn một nhãn theo một luật cố định, giống nhau cho mọi tài sản và mọi người xem. Dưới mỗi nhãn là thành tích của chính luật đó trên 22 tài sản trong 6 năm, để bạn biết nên tin nó đến đâu.</p>
+    <div class="block-head row"><h2>Tín hiệu mua theo luật</h2><label class="nh-hold">Giữ sau tín hiệu <select class="sel" id="nh-hold"><option value="30">30 ngày</option><option value="91" selected>3 tháng</option><option value="182">6 tháng</option></select></label></div>
+    <p class="mh-lead">Mỗi tài sản được gắn một nhãn theo một luật cố định, giống nhau cho mọi tài sản và mọi người xem. Dưới mỗi nhãn là thành tích của chính luật đó trên <span id="nh-count">44</span> tài sản (14 chỉ số, hàng hóa, tiền số và 30 cổ phiếu VN30) trong 6 năm, để bạn biết nên tin nó đến đâu. Đổi thời gian giữ ở góc phải.</p>
     <div class="nh-perf" id="nh-perf"><span class="sk sk-line"></span></div>
     <div class="card tablewrap"><table class="tbl nh-tbl"><thead><tr><th>Tài sản</th><th>Nhãn hôm nay</th><th class="num">RSI</th><th class="num">So với MA200</th><th class="num">Nhãn này từng lời</th><th class="num">Lời TB</th><th class="num">Số ngày có nhãn</th><th class="num">Mua ngày bất kỳ</th></tr></thead><tbody id="nh-tbl"></tbody></table></div>
-    <p class="note">"Nhãn này từng lời": trong 6 năm, những ngày tài sản này mang đúng nhãn hôm nay, bao nhiêu phần trăm số ngày giá cao hơn sau 30 ngày. Luật hiệu quả không đều: với chứng khoán Việt Nam, RSI dưới 30 gần như không hơn mua bừa. Nhãn không biết vốn, mục tiêu hay mức chịu rủi ro của bạn. Quá khứ không bảo đảm tương lai. Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
+    <p class="note">"Nhãn này từng lời": trong 6 năm, những ngày tài sản này mang đúng nhãn hôm nay, bao nhiêu phần trăm số ngày giá cao hơn sau <span data-hold>3 tháng</span>. Với cổ phiếu Việt Nam, tín hiệu Mua mạnh hầu như không hơn mua bừa nếu chỉ giữ 30 ngày, nhưng giữ 3 tháng thì hơn rõ. Để tránh tự lừa mình, luật được chọn trên 4 năm đầu (giá cao hơn 60% số lần, mua bừa 51%) rồi mới kiểm trên 2 năm cuối (72%, mua bừa 48%), số liệu kiểm tháng 12/2026. Nhãn không biết vốn, mục tiêu hay mức chịu rủi ro của bạn. Quá khứ không bảo đảm tương lai. Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
   </div>
   <div class="block" id="tin-hieu">
     <div class="block-head"><h2>Tín hiệu mua đang xuất hiện</h2></div>
-    <p class="mh-lead">Năm tín hiệu kỹ thuật kinh điển, dò trên giá đóng cửa hằng ngày. Mỗi tín hiệu kèm theo: 6 năm qua, với chính tài sản đó, nó xuất hiện bao nhiêu lần và sau 30 ngày giá lên hay xuống, so với mua vào một ngày bất kỳ.</p>
-    <div class="card tablewrap"><table class="tbl"><thead><tr><th>Tài sản</th><th>Tín hiệu</th><th>Xuất hiện</th><th class="num">Số lần trong 6 năm</th><th class="num">Lời sau 30 ngày</th><th class="num">Lời TB</th><th class="num">Mua ngày bất kỳ</th><th class="num">Đánh giá</th></tr></thead><tbody id="th-now"><tr><td colspan="8"><span class="sk sk-line"></span></td></tr></tbody></table></div>
-    <p class="note">"Lời sau 30 ngày" là tỷ lệ số lần giá cao hơn sau 30 ngày. "Từng hiệu quả" nghĩa là tỷ lệ đó cao hơn mua ngày bất kỳ ít nhất 10 điểm và lời trung bình cũng cao hơn. Quá khứ không bảo đảm tương lai. Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
+    <p class="mh-lead">Năm tín hiệu kỹ thuật kinh điển, dò trên giá đóng cửa hằng ngày. Mỗi tín hiệu kèm theo: 6 năm qua, với chính tài sản đó, nó xuất hiện bao nhiêu lần và sau <span data-hold>3 tháng</span> giá lên hay xuống, so với mua vào một ngày bất kỳ.</p>
+    <div class="card tablewrap"><table class="tbl th-now"><thead><tr><th>Tài sản</th><th>Tín hiệu</th><th>Xuất hiện</th><th class="num">Số lần trong 6 năm</th><th class="num">Lời sau <span data-hold>3 tháng</span></th><th class="num">Lời TB</th><th class="num">Mua ngày bất kỳ</th><th class="num">Đánh giá</th></tr></thead><tbody id="th-now"><tr><td colspan="8"><span class="sk sk-line"></span></td></tr></tbody></table></div>
+    <p class="note">"Lời sau <span data-hold>3 tháng</span>" là tỷ lệ số lần giá cao hơn sau <span data-hold>3 tháng</span>. "Từng hiệu quả" nghĩa là tỷ lệ đó cao hơn mua ngày bất kỳ ít nhất 10 điểm và lời trung bình cũng cao hơn. Quá khứ không bảo đảm tương lai. Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
     <h3>Mỗi tín hiệu từng đúng bao nhiêu, theo tài sản</h3>
     <div class="card tablewrap"><table class="tbl th-all"><thead id="th-all-head"></thead><tbody id="th-all"></tbody></table></div>
-    <p class="note">Ô là tỷ lệ lần giá cao hơn sau 30 ngày. Xanh: từng tốt hơn mua bừa, đỏ: từng kém hơn, nhạt: dưới 5 lần nên chưa kết luận được. Ô viền đậm là tín hiệu đang có. Bấm một dòng để xem biểu đồ.</p>
+    <p class="note">Ô là tỷ lệ lần giá cao hơn sau <span data-hold>3 tháng</span>. Xanh: từng tốt hơn mua bừa, đỏ: từng kém hơn, nhạt: dưới 5 lần nên chưa kết luận được. Ô viền đậm là tín hiệu đang có. Bấm một dòng để xem biểu đồ.</p>
     <div class="model-list" id="th-list"></div>
   </div>
   <div class="block">
@@ -503,12 +503,12 @@
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" crossorigin></script>
 <script src="core.js?v=7"></script>
-<script src="market.js?v=7"></script>
+<script src="market.js?v=8"></script>
 <script src="profiles.js?v=7"></script>
 <script src="events.js?v=7"></script>
-<script src="world.js?v=8"></script>
+<script src="world.js?v=9"></script>
 <script src="vietnam.js?v=7"></script>
-<script src="tienich.js?v=7"></script>
-<script src="app.js?v=12"></script>
+<script src="tienich.js?v=8"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

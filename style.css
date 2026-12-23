@@ -819,3 +819,17 @@ select.sel { width: auto; padding: 6px 10px; border-radius: 8px; background: var
 .nh-home .nh-home-main { font-weight: 700; font-size: 1.05rem; margin: 6px 0 4px; }
 .nh-home .note { margin: 0 0 6px; }
 @media (max-width: 760px) { .nh-perf { grid-template-columns: 1fr; gap: 16px; } }
+.nh-hold { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .88rem; }
+.dr-sig { margin: 6px 0 0; }
+/* điện thoại: hai bảng tín hiệu thành thẻ, mỗi ô có tên cột */
+@media (max-width: 640px) {
+  .nh-tbl thead, .th-now thead { display: none; }
+  .nh-tbl, .nh-tbl tbody, .th-now, .th-now tbody { display: block; width: 100%; }
+  .nh-tbl tr, .th-now tr { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .nh-tbl td, .th-now td { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; border: 0; white-space: normal; min-width: 0; }
+  .nh-tbl td:nth-child(-n+2), .th-now td:nth-child(-n+2) { grid-column: span 1; font-size: 1rem; }
+  .nh-tbl td[data-l]::before, .th-now td[data-l]::before { content: attr(data-l); color: var(--muted); font-weight: 400; font-size: .8rem; }
+  #th-now td:nth-child(2) { min-width: 0; }
+  .nh-tbl td:last-child, .th-now td:nth-child(7) { grid-column: 1 / -1; }
+  .th-all td:first-child, .th-all th:first-child { position: sticky; left: 0; background: var(--bg); z-index: 1; }
+}

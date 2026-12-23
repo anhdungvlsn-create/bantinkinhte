@@ -3,7 +3,7 @@
 // Phần tính toán (TH) không cần trình duyệt để chạy thử bằng Node; phần giao diện chỉ chạy khi có BT.
 (function (root) {
   'use strict';
-  const HOLD = 30; // số ngày giữ sau tín hiệu
+  let HOLD = 30; // số ngày giữ sau tín hiệu, đổi được ở giao diện
   const GAP = 10; // hai lần cùng tín hiệu phải cách nhau ít nhất 10 phiên mới tính là lần mới
   const NOW = 10; // tín hiệu xuất hiện trong 10 phiên gần nhất thì coi là "đang có"
   const SIGNALS = [
@@ -100,43 +100,70 @@
     }
     const sum = (a) => ({ n: a.length, win: avg(a.map((x) => (x > 0 ? 1 : 0))), ret: avg(a) });
     const perf = {}; LABELS.forEach((l) => { perf[l.id] = sum(raw[l.id]); });
-    return { now: lab[n - 1], rsi: r[n - 1], ma: m200[n - 1], price: c[n - 1], perf, base: sum(all), raw, rawAll: all };
+    return { now: lab[n - 1], rsi: r[n - 1], ma: m200[n - 1], price: c[n - 1], perf, base: sum(all), raw, rawAll: all, lab, d };
   }
 
-  const TH = { SIGNALS, LABELS, HOLD, sma, rsi, events, analyze, verdict, rate };
+  const TH = { SIGNALS, LABELS, sma, rsi, events, analyze, verdict, rate, setHold: (h) => { HOLD = h; } };
   if (typeof module !== 'undefined' && module.exports) { module.exports = TH; return; }
   root.KTTinHieu = TH;
   if (!root.BT) return;
 
   // ---------- giao diện ----------
-  const { $, mk, fmtPct, fmtDay, A, S, DAY } = root.BT;
+  const BT = root.BT;
+  const { $, mk, fmtPct, fmtDay, store, A, S, DAY } = BT;
   const KEYS = ['vnindex', 'vn30', 'spx', 'ndx', 'dji', 'n225', 'hsi', 'xau', 'xag', 'wti', 'tlt', 'nvda', 'btc', 'eth'];
-  const STOCKS = ['FPT', 'VCB', 'HPG', 'MWG', 'VNM', 'SSI', 'MBB', 'TCB'];
+  // rổ VN30
+  const STOCKS = ['ACB', 'BCM', 'BID', 'BVH', 'CTG', 'FPT', 'GAS', 'GVR', 'HDB', 'HPG', 'LPB', 'MBB', 'MSN', 'MWG', 'PLX', 'SAB', 'SHB', 'SSB', 'SSI', 'STB', 'TCB', 'TPB', 'VCB', 'VHM', 'VIB', 'VIC', 'VJC', 'VNM', 'VPB', 'VRE'];
+  const HOLDS = { 30: '30 ngày', 91: '3 tháng', 182: '6 tháng' };
+  const setH = (h) => { HOLD = HOLDS[h] ? +h : 91; };
+  setH(store.get('th.hold', 91));
+  const holdTxt = () => HOLDS[HOLD];
   const VERD = { tot: ['Từng hiệu quả', 'up'], kem: ['Từng kém hơn', 'down'], thuong: ['Không hơn mua bừa', 'muted'], it: ['Quá ít lần', 'muted'] };
   const sname = (id) => SIGNALS.find((s) => s.id === id).ten;
-  const stockHist = {}; let stockReq = null;
+  const stockHist = {}, stockP = {};
   const name = (k) => (A[k] && A[k].n) || k;
+  const pct0 = (x) => d3.format('.0%')(x);
+  const LB = Object.fromEntries(LABELS.map((l) => [l.id, l]));
+  // ô bảng kèm tên cột để hiện dạng thẻ trên điện thoại
+  const td = (cls, text, l) => { const e = mk('td', cls, text); if (l) e.dataset.l = l; return e; };
 
   // lịch sử kèm giá hôm nay (bỏ qua nếu giá hiện tại cũ hơn lịch sử)
   function seriesOf(k) {
     const h = S.hist && S.hist[k] ? S.hist[k] : stockHist[k]; if (!h || !h.d.length) return null;
     const d = h.d.slice(), c = h.c.slice(); const l = S.L && S.L[k];
-    if (l && typeof l.price === 'number' && l.t) {
-      const ld = Math.floor(l.t / DAY);
-      if (ld > d[d.length - 1]) { d.push(ld); c.push(l.price); } else if (ld === d[d.length - 1]) c[c.length - 1] = l.price;
+    const st = !l && BT.stock ? BT.stock(k) : null;
+    const p = l && typeof l.price === 'number' ? l.price : st && st.gia > 0 ? st.gia : null;
+    const t = l ? l.t : st ? S.vnData && S.vnData.t : null;
+    if (p && typeof t === 'number') {
+      const ld = Math.floor(t / DAY);
+      if (ld > d[d.length - 1]) { d.push(ld); c.push(p); } else if (ld === d[d.length - 1]) c[c.length - 1] = p;
     }
     return { d, c };
   }
 
+  // tải lịch sử một mã cổ phiếu (mỗi mã một lần)
+  function loadOne(k) {
+    if (S.hist && S.hist[k]) return Promise.resolve();
+    return stockP[k] || (stockP[k] = fetch('/api/history?k=' + k).then((r) => r.json()).then((j) => { if (j.s && j.s[k]) stockHist[k] = j.s[k]; }).catch(() => { delete stockP[k]; }));
+  }
+  // tải rổ VN30, mỗi lúc 6 mã cho nhẹ
+  let allP = null;
   function loadStocks() {
-    if (stockReq) return stockReq;
-    stockReq = Promise.allSettled(STOCKS.map((k) => fetch('/api/history?k=' + k).then((r) => r.json()).then((j) => { if (j.s && j.s[k]) stockHist[k] = j.s[k]; })));
-    return stockReq;
+    if (allP) return allP;
+    const q = STOCKS.slice(); const worker = () => (q.length ? loadOne(q.shift()).then(worker) : Promise.resolve());
+    allP = Promise.all([1, 2, 3, 4, 5, 6].map(worker));
+    return allP;
   }
 
+  // dùng chung cho hồ sơ tài sản và cảnh báo
+  BT.thRate = (k, h) => {
+    const s = seriesOf(k);
+    if (!s) { if (/^[A-Z0-9]{3,4}$/.test(k)) loadOne(k).then(() => { if (stockHist[k]) BT.emit('th'); }); return null; }
+    const o = HOLD; if (h) HOLD = h; const r = rate(s); HOLD = o; return r;
+  };
+  BT.thHold = () => HOLD;
+  BT.thHoldTxt = holdTxt;
 
-  const pct0 = (x) => d3.format('.0%')(x);
-  const LB = Object.fromEntries(LABELS.map((l) => [l.id, l]));
   function renderRate(rated) {
     // thành tích chung của luật, gộp mọi tài sản
     const pool = { all: [] }; LABELS.forEach((l) => { pool[l.id] = []; });
@@ -148,7 +175,7 @@
       box.replaceChildren(...LABELS.map((l) => {
         const p = st(pool[l.id]); const c = mk('div', 'nh-stat');
         c.append(mk('div', 'nh-lab ' + l.cls, l.ten), mk('div', 'nh-big', p.n ? pct0(p.win) : '—'),
-          mk('div', 'note', `số lần giá cao hơn sau ${HOLD} ngày (mua bừa ${pct0(b.win)}). Lời TB ${fmtPct(p.ret, 1)}, mua bừa ${fmtPct(b.ret, 1)}.`), mk('div', 'note', l.luat + '.'));
+          mk('div', 'note', `số lần giá cao hơn sau ${holdTxt()} (mua bừa ${pct0(b.win)}). Lời TB ${fmtPct(p.ret, 1)}, mua bừa ${fmtPct(b.ret, 1)}.`), mk('div', 'note', l.luat + '.'));
         return c;
       }));
     }
@@ -157,13 +184,14 @@
     const tb = $('nh-tbl');
     if (tb) tb.replaceChildren(...list.map(({ k, r }) => {
       const l = LB[r.now], p = r.perf[r.now], gap = r.price / r.ma - 1;
-      const tr = mk('tr', 'click'); tr.onclick = () => root.BT.openAsset(k);
-      tr.append(mk('td', 'ma', name(k)), mk('td', 'nh-lab ' + l.cls, l.ten),
-        mk('td', 'num', d3.format('.0f')(r.rsi)), mk('td', 'num ' + (gap >= 0 ? 'up' : 'down'), fmtPct(gap, 1)),
-        mk('td', 'num', p.n ? pct0(p.win) : '—'), mk('td', 'num ' + (p.ret > 0 ? 'up' : p.ret < 0 ? 'down' : ''), p.n ? fmtPct(p.ret, 1) : '—'),
-        mk('td', 'num muted', p.n ? String(p.n) : '0'), mk('td', 'num muted', pct0(r.base.win) + ' · ' + fmtPct(r.base.ret, 1)));
+      const tr = mk('tr', 'click'); tr.onclick = () => BT.openAsset(k);
+      tr.append(td('ma', name(k)), td('nh-lab ' + l.cls, l.ten),
+        td('num', d3.format('.0f')(r.rsi), 'RSI'), td('num ' + (gap >= 0 ? 'up' : 'down'), fmtPct(gap, 1), 'So với MA200'),
+        td('num', p.n ? pct0(p.win) : '—', 'Nhãn này từng lời'), td('num ' + (p.ret > 0 ? 'up' : p.ret < 0 ? 'down' : ''), p.n ? fmtPct(p.ret, 1) : '—', 'Lời TB'),
+        td('num muted', p.n ? String(p.n) : '0', 'Số ngày có nhãn'), td('num muted', pct0(r.base.win) + ' · ' + fmtPct(r.base.ret, 1), 'Mua ngày bất kỳ'));
       return tr;
     }));
+    const cnt = $('nh-count'); if (cnt) cnt.textContent = String(list.length);
     // dòng tóm tắt ở trang Hôm nay
     const home = $('nh-home');
     if (home) {
@@ -178,6 +206,8 @@
 
   function render() {
     if (!S.hist || !$('th-now')) return;
+    document.querySelectorAll('[data-hold]').forEach((e) => { e.textContent = holdTxt(); });
+    const sel = $('nh-hold'); if (sel && +sel.value !== HOLD) sel.value = String(HOLD);
     const rows = [], rated = [];
     [...KEYS, ...STOCKS].forEach((k) => { const s = seriesOf(k); const a = s && analyze(s); if (a) rows.push({ k, a }); const r = s && rate(s); if (r && r.now) rated.push({ k, r }); });
     if (!rows.length) return;
@@ -187,12 +217,12 @@
     const act = []; rows.forEach(({ k, a }) => a.sig.filter((s) => s.active).forEach((s) => act.push({ k, a, s, v: verdict(s, a.base) })));
     const ord = { tot: 0, thuong: 1, it: 2, kem: 3 }; act.sort((x, y) => ord[x.v] - ord[y.v] || (y.s.win || 0) - (x.s.win || 0));
     const tb = $('th-now');
-    if (!act.length) tb.replaceChildren((() => { const tr = mk('tr'); const td = mk('td', 'muted', 'Hôm nay chưa tài sản nào có tín hiệu mua trong 10 phiên gần nhất (khoảng 2 tuần).'); td.colSpan = 8; tr.appendChild(td); return tr; })());
+    if (!act.length) tb.replaceChildren((() => { const tr = mk('tr'); const c = mk('td', 'muted', 'Hôm nay chưa tài sản nào có tín hiệu mua trong 10 phiên gần nhất (khoảng 2 tuần).'); c.colSpan = 8; tr.appendChild(c); return tr; })());
     else tb.replaceChildren(...act.map(({ k, a, s, v }) => {
-      const tr = mk('tr', 'click'); tr.onclick = () => root.BT.openAsset(k);
-      tr.append(mk('td', 'ma', name(k)), mk('td', '', sname(s.id)), mk('td', 'muted', s.age === 0 ? 'Hôm nay' : s.age + ' phiên trước'),
-        mk('td', 'num', String(s.n)), mk('td', 'num', s.n ? d3.format('.0%')(s.win) : '—'), mk('td', 'num ' + (s.ret > 0 ? 'up' : s.ret < 0 ? 'down' : ''), s.n ? fmtPct(s.ret, 1) : '—'),
-        mk('td', 'num muted', d3.format('.0%')(a.base.win) + ' · ' + fmtPct(a.base.ret, 1)), mk('td', 'num ' + VERD[v][1], VERD[v][0]));
+      const tr = mk('tr', 'click'); tr.onclick = () => BT.openAsset(k);
+      tr.append(td('ma', name(k)), td('th-sig', sname(s.id)), td('muted', s.age === 0 ? 'Hôm nay' : s.age + ' phiên trước', 'Xuất hiện'),
+        td('num', String(s.n), 'Số lần trong 6 năm'), td('num', s.n ? pct0(s.win) : '—', 'Lời sau ' + holdTxt()), td('num ' + (s.ret > 0 ? 'up' : s.ret < 0 ? 'down' : ''), s.n ? fmtPct(s.ret, 1) : '—', 'Lời TB'),
+        td('num muted', pct0(a.base.win) + ' · ' + fmtPct(a.base.ret, 1), 'Mua ngày bất kỳ'), td('num ' + VERD[v][1], VERD[v][0], 'Đánh giá'));
       return tr;
     }));
 
@@ -200,19 +230,21 @@
     const hh = mk('tr'); hh.append(mk('th', '', 'Tài sản'), mk('th', 'num', 'Mua ngày bất kỳ'), ...SIGNALS.map((s) => mk('th', 'num', s.ten)));
     $('th-all-head').replaceChildren(hh);
     $('th-all').replaceChildren(...rows.map(({ k, a }) => {
-      const tr = mk('tr', 'click'); tr.onclick = () => root.BT.openAsset(k);
-      tr.append(mk('td', 'ma', name(k)), mk('td', 'num muted', d3.format('.0%')(a.base.win)));
+      const tr = mk('tr', 'click'); tr.onclick = () => BT.openAsset(k);
+      tr.append(mk('td', 'ma', name(k)), mk('td', 'num muted', pct0(a.base.win)));
       a.sig.forEach((s) => {
-        const v = verdict(s, a.base); const td = mk('td', 'num cell th-' + v);
-        td.textContent = s.n ? d3.format('.0%')(s.win) : '—'; td.appendChild(mk('small', '', s.n ? ' ' + s.n + ' lần' : ''));
-        td.title = s.n ? `${s.n} lần, sau ${HOLD} ngày lời trung bình ${fmtPct(s.ret, 1)}` + (s.lastDay ? `. Lần gần nhất ${fmtDay(s.lastDay)}` : '') : 'Chưa xuất hiện';
-        if (s.active) td.classList.add('on'); tr.appendChild(td);
+        const v = verdict(s, a.base); const c = mk('td', 'num cell th-' + v);
+        c.textContent = s.n ? pct0(s.win) : '—'; c.appendChild(mk('small', '', s.n ? ' ' + s.n + ' lần' : ''));
+        c.title = s.n ? `${s.n} lần, sau ${holdTxt()} lời trung bình ${fmtPct(s.ret, 1)}` + (s.lastDay ? `. Lần gần nhất ${fmtDay(s.lastDay)}` : '') : 'Chưa xuất hiện';
+        if (s.active) c.classList.add('on'); tr.appendChild(c);
       });
       return tr;
     }));
     $('th-list').replaceChildren(...SIGNALS.map((s) => { const c = mk('div', 'card'); c.append(mk('b', '', s.ten), mk('div', 'note', s.mo_ta)); return c; }));
   }
 
-  root.BT.on('hist', render); root.BT.on('live', () => { if (root.BT.view === 'chien-luoc') render(); });
-  render(); loadStocks().then(render);
+  const hs = $('nh-hold');
+  if (hs) hs.addEventListener('change', () => { setH(hs.value); store.set('th.hold', HOLD); render(); BT.emit('th'); });
+  BT.on('hist', render); BT.on('th', render); BT.on('live', () => { if (BT.view === 'chien-luoc') render(); });
+  render(); loadStocks().then(() => { render(); BT.emit('th'); });
 })(typeof window !== 'undefined' ? window : this);

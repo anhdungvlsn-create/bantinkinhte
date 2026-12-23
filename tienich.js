@@ -24,8 +24,10 @@
   }
 
   // ======================= CẢNH BÁO GIÁ =======================
-  // { id, k, n, kieu: 'tren' | 'duoi' | 'bien', v, on, luc (lúc báo), ngay (ngày đã báo, kiểu 'bien') }
-  const KIEU = { tren: 'Giá lên tới', duoi: 'Giá xuống tới', bien: 'Biến động trong ngày quá' };
+  // { id, k, n, kieu: 'tren' | 'duoi' | 'bien' | 'tin', v, on, luc (lúc báo), ngay (ngày đã báo, kiểu 'bien') }
+  const KIEU = { tren: 'Giá lên tới', duoi: 'Giá xuống tới', bien: 'Biến động trong ngày quá', tin: 'Có tín hiệu Mua mạnh' };
+  // nhãn theo luật ở trang Chiến lược (tin-hieu.js), null khi chưa tải xong
+  const thOf = (k) => (BT.thRate ? BT.thRate(k) : null);
   const isStock = (k) => /^[A-Z0-9]{3,4}$/.test(k) && !S.L[k];
   const getAl = () => store.get('canhbao', []);
   const setAl = (a) => { store.set('canhbao', a); renderAlerts(); };
@@ -45,6 +47,7 @@
       const ten = a.n || c.n;
       if (a.kieu === 'tren' && c.p >= a.v) { a.on = false; a.luc = Date.now(); changed = true; notify(ten + ' đã lên ' + c.f(c.p), 'Chạm mốc bạn đặt: ' + c.f(a.v) + (c.unit ? ' ' + c.unit : '') + '.', a.k); }
       else if (a.kieu === 'duoi' && c.p <= a.v) { a.on = false; a.luc = Date.now(); changed = true; notify(ten + ' đã xuống ' + c.f(c.p), 'Chạm mốc bạn đặt: ' + c.f(a.v) + (c.unit ? ' ' + c.unit : '') + '.', a.k); }
+      else if (a.kieu === 'tin') { const r = thOf(a.k); if (r && r.now === 'manh') { a.on = false; a.luc = Date.now(); changed = true; notify(ten + ' có tín hiệu Mua mạnh', 'RSI ' + Math.round(r.rsi) + ', dưới 30: bị bán quá mức. Mở hồ sơ để xem tín hiệu này từng đúng bao nhiêu.', a.k); } }
       else if (a.kieu === 'bien' && typeof c.c === 'number' && Math.abs(c.c) >= a.v / 100 && a.ngay !== today()) { a.ngay = today(); a.luc = Date.now(); changed = true; notify(ten + (c.c > 0 ? ' tăng ' : ' giảm ') + fmtPct(c.c, 1) + ' hôm nay', 'Vượt ngưỡng biến động ' + soVN(a.v) + '% bạn đặt.', a.k); }
     });
     if (changed) setAl(al); else renderAlerts();
@@ -62,24 +65,27 @@
     const hint = mk('p', 'note', '');
     const goi = (v) => {
       kieu = v; seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
+      lab.hidden = v === 'tin';
+      if (v === 'tin') { ghi(); return; }
       if (v === 'bien') { lt.textContent = 'Báo khi tăng hoặc giảm quá (%)'; inp.value = '3'; }
       else { lt.textContent = (v === 'tren' ? 'Báo khi giá lên tới' : 'Báo khi giá xuống tới') + (c.unit ? ' (' + c.unit + ')' : ''); const t = c.p * (v === 'tren' ? 1.03 : 0.97); const r = c.stock ? Math.round(t / 100) * 100 : +t.toPrecision(4); inp.value = soVN(r); }
       ghi();
     };
     const ghi = () => {
+      if (kieu === 'tin') { const r = thOf(k); hint.textContent = 'Báo một lần khi RSI 14 phiên xuống dưới 30 (luật tín hiệu Mua mạnh ở trang Chiến lược), rồi tự tắt.' + (r ? ' RSI hiện tại ' + Math.round(r.rsi) + '.' : ''); return; }
       const v = parseSo(inp.value);
       if (v === null || v <= 0) { hint.textContent = 'Nhập một số lớn hơn 0, ví dụ 1.650,5.'; return; }
       hint.textContent = kieu === 'bien' ? 'Mỗi ngày báo tối đa một lần.' : 'Cách giá hiện tại ' + fmtPct(v / c.p - 1, 1) + '. Báo một lần rồi tự tắt.';
       if (kieu === 'tren' && v <= c.p) hint.textContent = 'Mốc này thấp hơn giá hiện tại nên sẽ báo ngay. Bạn có muốn chọn "Giá xuống tới"?';
       if (kieu === 'duoi' && v >= c.p) hint.textContent = 'Mốc này cao hơn giá hiện tại nên sẽ báo ngay. Bạn có muốn chọn "Giá lên tới"?';
     };
-    Object.entries(KIEU).forEach(([v, l]) => { const b = mk('button', '', l.replace(' trong ngày quá', ' trong ngày')); b.type = 'button'; b.dataset.v = v; b.onclick = () => goi(v); seg.appendChild(b); });
+    Object.entries(KIEU).forEach(([v, l]) => { const b = mk('button', '', l.replace(' trong ngày quá', ' trong ngày').replace('Có tín hiệu', 'Tín hiệu')); b.type = 'button'; b.dataset.v = v; b.onclick = () => goi(v); seg.appendChild(b); });
     inp.addEventListener('input', ghi);
     const act = mk('div', 'al-act'); const ok = mk('button', 'btn', 'Lưu cảnh báo'); ok.type = 'submit'; const huy = mk('button', 'btn ghost', 'Hủy'); huy.type = 'button'; huy.onclick = () => dlg.close();
     act.append(huy, ok);
     body.append(seg, lab, hint, act, mk('p', 'note', 'Trang kiểm tra giá mỗi phút khi đang mở, kể cả khi bạn chuyển sang tab khác. Đóng hẳn trang thì không báo được. Cảnh báo lưu trên máy này.'));
     $('al-form').onsubmit = (e) => {
-      e.preventDefault(); const v = parseSo(inp.value); if (v === null || v <= 0) { inp.focus(); return; }
+      e.preventDefault(); const v = kieu === 'tin' ? 0 : parseSo(inp.value); if (kieu !== 'tin' && (v === null || v <= 0)) { inp.focus(); return; }
       const al = getAl(); al.push({ id: Date.now().toString(36), k, n: c.n, kieu, v, on: true }); setAl(al); dlg.close();
       toast('Đã lưu cảnh báo cho ' + c.n + '.');
       if (coTB() && Notification.permission === 'default') Notification.requestPermission().then(renderAlerts);
@@ -104,12 +110,13 @@
       const f = c ? c.f : fmtNum;
       const left = mk('div', 'al-main');
       const nm = mk('button', 'al-name', a.n || a.k); nm.type = 'button'; nm.onclick = () => BT.openAsset(a.k);
-      const dk = a.kieu === 'bien' ? 'Biến động trong ngày quá ' + soVN(a.v) + '%' : KIEU[a.kieu] + ' ' + f(a.v);
+      const dk = a.kieu === 'tin' ? 'Khi có tín hiệu Mua mạnh (RSI dưới 30)' : a.kieu === 'bien' ? 'Biến động trong ngày quá ' + soVN(a.v) + '%' : KIEU[a.kieu] + ' ' + f(a.v);
       left.append(nm, mk('span', 'muted small', dk));
       const st = mk('div', 'al-st');
       if (c) {
         st.append(mk('b', '', f(c.p)));
         if (a.kieu === 'bien') st.append(mk('span', 'small ' + updown(c.c), typeof c.c === 'number' ? arrow(c.c) + ' ' + fmtPct(c.c, 1) + ' hôm nay' : ''));
+        else if (a.kieu === 'tin') { const r = thOf(a.k); if (r) st.append(mk('span', 'muted small', 'RSI hiện ' + Math.round(r.rsi))); }
         else if (a.on) st.append(mk('span', 'muted small', 'còn cách ' + fmtPct(a.v / c.p - 1, 1)));
       }
       if (a.luc) st.append(mk('span', 'small al-fired', 'Đã báo ' + fmtHM(new Date(a.luc)) + ' ' + fmtDM(new Date(a.luc))));
@@ -305,6 +312,7 @@
   // ---------- gắn sự kiện ----------
   BT.on('live', () => { checkAlerts(); renderRecap(); });
   BT.on('vn', checkAlerts);
+  BT.on('th', checkAlerts);
   BT.on('hist', renderRecap);
   BT.on('brief', () => { saveSnap(); renderRecap(); });
   BT.on('news', renderRecap);

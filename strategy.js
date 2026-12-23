@@ -51,6 +51,16 @@
       },
     },
     {
+      id: 'rsi', name: 'Mua khi có tín hiệu Mua mạnh', who: 'Luật tín hiệu ở đầu trang này (RSI dưới 30)',
+      idea: 'Để tiền gửi tiết kiệm, chỉ mua khi tài sản bị bán quá mức, tức RSI 14 phiên xuống dưới 30, rồi giữ 3 tháng.',
+      rule: 'Mỗi phiên: RSI dưới 30 thì dùng hết tiền mua. Giữ tới 91 ngày sau lần gần nhất RSI dưới 30, hết hạn thì bán hết về tiết kiệm.',
+      pro: 'Chỉ mua lúc giá đang rẻ tương đối, phần lớn thời gian tiền nằm an toàn.', con: 'Tín hiệu hiếm, có năm không có lần nào; khi thị trường giảm kéo dài có thể mua sớm rồi lỗ tiếp.', fit: 'Người kiên nhẫn, muốn thử luật tín hiệu của trang trước khi tin nó.',
+      step: (c, api) => {
+        const r = c.rsi(0); if (r === null || r === undefined) return;
+        if (r < 30) { c.st.until = c.d + 91; api.target([1]); } else if (c.st.until && c.d >= c.st.until) { c.st.until = 0; api.target([0]); }
+      },
+    },
+    {
       id: '6040', name: 'Danh mục 60/40', who: 'Harry Markowitz, John Bogle',
       idea: 'Không bỏ hết trứng vào một giỏ: 60% vào tài sản tăng trưởng, 40% vào kênh an toàn, định kỳ cân bằng lại.',
       rule: '60% tài sản + 40% tiết kiệm, cân bằng lại về đúng 60/40 vào đầu mỗi quý.',
@@ -85,6 +95,8 @@
     const cal = (st.multi ? series('vnindex') : P[0]).d; let i0 = idxAt(cal, start - 1) + 1; if (i0 < 1) i0 = cal.findIndex((d) => d >= start);
     if (i0 < 0 || i0 >= cal.length - 1) return null;
     const ix = (j, d) => idxAt(P[j].d, d);
+    // RSI tính trên giá gốc (không quy VND) để khớp với tín hiệu ở đầu trang
+    const R = keys.map((x) => { const s0 = series(x); return { s: s0, r: s0 && window.KTTinHieu ? KTTinHieu.rsi(s0.c) : null }; });
     let cash = C; const units = keys.map(() => 0); let trades = 0, inDays = 0; const eq = []; const stt = {};
     let nMonths = 0; for (let i = i0; i < cal.length; i++) if (i === i0 || monthOf(cal[i]) !== monthOf(cal[i - 1])) nMonths++;
     for (let i = i0; i < cal.length; i++) {
@@ -97,6 +109,7 @@
         i, d, px, first, C, r, nMonths, st: stt, get cash() { return cash; },
         newMonth: first || m !== pm, newQuarter: !first && m !== pm && m % 3 === 0, newYear: !first && yearOf(d) !== yearOf(cal[i - 1]),
         ma: (j, n) => mean(P[j].c, ix(j, d), n),
+        rsi: (j) => { const q = R[j]; if (!q.r) return null; const t = idxAt(q.s.d, d); return t >= 0 ? q.r[t] : null; },
         back: (j, n) => { const q = ix(j, d) - n; return q >= 0 ? P[j].c[q] : null; },
         maxBack: (j, n) => { const q = ix(j, d); return q - n < 0 ? null : d3.max(P[j].c.slice(q - n, q + 1)); },
       };

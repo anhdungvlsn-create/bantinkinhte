@@ -257,7 +257,7 @@
 
   let dr = null; // trạng thái hồ sơ đang mở
   function openAsset(k) {
-    const stock = /^[A-Z0-9]{3,4}$/.test(k) && !S.L[k.toLowerCase()];
+    const stock = /^[A-Z0-9]{3,4}$/.test(k) && !S.L[k];
     const live = stock ? null : S.L[k];
     if (!stock && !live) return toast('Chưa có dữ liệu ' + k + '.');
     dr = { k, stock, range: 365, ma: true, h: null };
@@ -268,6 +268,7 @@
     histOf(k).then((h) => { if (dr && dr.k === k) { dr.h = h; renderDrawer(); } }).catch((e) => { console.error(e); if (dr && dr.k === k) { dr.h = false; renderDrawer(); } });
   }
   BT.openAsset = openAsset;
+  BT.on('th', () => { if (dr && dr.h) renderDrawer(); });
   function closeDrawer() { $('drawer').hidden = true; document.body.classList.remove('noscroll'); dr = null; history.replaceState(null, '', location.hash.split('?')[0]); }
   $('dr-close').onclick = closeDrawer; $('drawer').querySelector('.drawer-bg').onclick = closeDrawer;
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && dr) closeDrawer(); });
@@ -313,7 +314,9 @@
     const tools = mk('div', 'chart-tools'); const seg = mk('div', 'seg');
     [[91, '3T'], ['ytd', 'Năm nay'], [365, '1N'], [1096, '3N'], [1826, '5N']].forEach(([v, l]) => { const b = mk('button', String(dr.range) === String(v) ? 'on' : '', l); b.type = 'button'; b.onclick = () => { dr.range = v; renderDrawer(); }; seg.appendChild(b); });
     const sw = mk('label', 'switch'); const inp = mk('input'); inp.type = 'checkbox'; inp.checked = dr.ma; inp.onchange = () => { dr.ma = inp.checked; renderDrawer(); }; sw.append(inp, document.createTextNode(' Đường MA50, MA200'));
-    tools.append(seg, sw); const host = mk('div', 'chart'); cb.append(tools, host); out.push(cb);
+    const sw2 = mk('label', 'switch'); const inp2 = mk('input'); inp2.type = 'checkbox'; inp2.checked = dr.sig !== false; inp2.onchange = () => { dr.sig = inp2.checked; renderDrawer(); }; sw2.append(inp2, document.createTextNode(' Tín hiệu Mua mạnh'));
+    const sigNote = mk('p', 'note dr-sig');
+    tools.append(seg, sw, sw2); const host = mk('div', 'chart'); cb.append(tools, host, sigNote); out.push(cb);
 
     // đọc nhanh tình hình
     const rd = mk('div', 'card dr-read'); rd.appendChild(mk('h3', '', 'Đọc nhanh tình hình'));
@@ -359,7 +362,23 @@
       const p2 = []; for (let i = Math.max(i0, n - 1); i < s.c.length; i++) { const v = d3.mean(s.c.slice(i - n + 1, i + 1)); p2.push({ x: dayDate(s.d[i]), y: v, v }); }
       if (p2.length > 1) ser.push({ n: l, c: css(c), pts: p2, w: 1.4, dash: '4 3' });
     });
-    requestAnimationFrame(() => { if (host.isConnected) BT.lineChart(host, ser, { area: true, h: 260, yfmt: (v) => (Math.abs(v) >= 100 ? d3.format(',.0f')(v) : fmtNum(v)) }); });
+    // tín hiệu Mua mạnh theo luật ở trang Chiến lược: chấm ngày bắt đầu mỗi đợt RSI dưới 30
+    let marks = null;
+    if (dr.sig !== false) {
+      if (!window.KTTinHieu || !BT.thHoldTxt) { if (!dr.thLoad && BT.need) { dr.thLoad = 1; BT.need('hom-nay').then(() => { if (dr) renderDrawer(); }).catch(() => {}); } }
+      else {
+        const r = s.c.length > 260 ? KTTinHieu.rate(s) : null;
+        if (r) {
+          marks = []; const t0 = s.d[i0]; const ok = css('--up');
+          r.lab.forEach((l, i) => { if (l === 'manh' && r.lab[i - 1] !== 'manh' && r.d[i] >= t0) marks.push({ x: dayDate(r.d[i]), v: s.c[idxAt(s.d, r.d[i])], c: ok }); });
+          const p = r.perf.manh; const nEp = r.lab.filter((l, i) => l === 'manh' && r.lab[i - 1] !== 'manh').length;
+          sigNote.textContent = 'Chấm xanh: ngày bắt đầu một đợt tín hiệu Mua mạnh (RSI dưới 30). Trong 6 năm có ' + nEp + ' đợt, ' + p.n + ' ngày'
+            + (p.n ? '; sau ' + BT.thHoldTxt() + ' giá cao hơn ' + d3.format('.0%')(p.win) + ' số ngày, lời TB ' + fmtPct(p.ret, 1) + ' (mua ngày bất kỳ: ' + d3.format('.0%')(r.base.win) + ', ' + fmtPct(r.base.ret, 1) + ').' : '.')
+            + (r.now === 'manh' ? ' Hôm nay đang có tín hiệu này.' : '');
+        } else sigNote.textContent = 'Chưa đủ 1 năm giá để tính tín hiệu.';
+      }
+    }
+    requestAnimationFrame(() => { if (host.isConnected) BT.lineChart(host, ser, { area: true, h: 260, marks, yfmt: (v) => (Math.abs(v) >= 100 ? d3.format(',.0f')(v) : fmtNum(v)) }); });
 
     const se = season(s); const valid = se.filter((x) => x.avg !== null);
     if (valid.length >= 6) {
