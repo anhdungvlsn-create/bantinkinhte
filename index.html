@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=20">
 <script>try { const t = localStorage.getItem('bt.nen'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
@@ -312,6 +312,17 @@
     <div class="card tablewrap"><table class="tbl nh-tbl"><thead><tr><th>Tài sản</th><th>Nhãn hôm nay</th><th class="num">RSI</th><th class="num">So với MA200</th><th class="num">Nhãn này từng lời</th><th class="num">Lời TB</th><th class="num">Số ngày có nhãn</th><th class="num">Mua ngày bất kỳ</th></tr></thead><tbody id="nh-tbl"></tbody></table></div>
     <p class="note">"Nhãn này từng lời": trong 6 năm, những ngày tài sản này mang đúng nhãn hôm nay, bao nhiêu phần trăm số ngày giá cao hơn sau <span data-hold>3 tháng</span>. Với cổ phiếu Việt Nam, tín hiệu Mua mạnh hầu như không hơn mua bừa nếu chỉ giữ 30 ngày, nhưng giữ 3 tháng thì hơn rõ. Để tránh tự lừa mình, luật được chọn trên 4 năm đầu (giá cao hơn 60% số lần, mua bừa 51%) rồi mới kiểm trên 2 năm cuối (72%, mua bừa 48%), số liệu kiểm tháng 12/2026. Nhãn không biết vốn, mục tiêu hay mức chịu rủi ro của bạn. Quá khứ không bảo đảm tương lai. Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
   </div>
+  <div class="block" id="tong-hop">
+    <div class="block-head row"><h2>Biểu đồ nhiều phương pháp</h2><select class="sel" id="th3-asset" aria-label="Chọn tài sản"></select></div>
+    <p class="mh-lead">Sáu phương pháp tìm điểm mua trên cùng một biểu đồ: bốn kiểu bắt đáy (RSI, Bollinger, MACD, giảm 20%) và hai kiểu theo đà (trên MA200, phá đỉnh 52 tuần). Chấm màu là ngày phương pháp bắt đầu báo mua. Dải dưới cùng đếm bao nhiêu phương pháp cùng báo mua mỗi ngày.</p>
+    <div class="chart-tools"><div class="seg" id="th3-range"><button type="button" data-v="182">6T</button><button type="button" data-v="365">1N</button><button type="button" data-v="1096">3N</button><button type="button" data-v="1826">5N</button></div></div>
+    <div class="chips th3-meth" id="th3-meth"></div>
+    <div class="chart th3-chart" id="th3-chart"><span class="sk sk-line"></span></div>
+    <p class="th3-now" id="th3-now"></p>
+    <h3>Mỗi phương pháp từng đúng bao nhiêu (giữ <span data-hold3>3 tháng</span>)</h3>
+    <div class="card tablewrap"><table class="tbl th3-tbl"><thead><tr><th>Phương pháp</th><th class="num">Riêng <span id="th3-name">—</span></th><th class="num">Số ngày</th><th class="num">Lời TB</th><th class="num">Cả 44 tài sản</th><th class="num">Lời TB</th></tr></thead><tbody id="th3-tbl"></tbody></table></div>
+    <p class="note">Số là tỷ lệ số ngày giá cao hơn sau <span data-hold3>3 tháng</span>, tính trên 6 năm. Xanh: hơn mua ngày bất kỳ ít nhất 5 điểm, đỏ: kém hơn, nhạt: dưới 20 ngày nên chưa kết luận được. Kiểm riêng 4 năm đầu và 2 năm cuối trên cả 44 tài sản: nhiều phương pháp cùng báo mua không tốt hơn bao nhiêu so với riêng RSI dưới 30, vì các phương pháp bắt đáy thường báo cùng lúc. Đổi thời gian giữ ở mục Tín hiệu mua theo luật. Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
+  </div>
   <div class="block" id="nhat-ky">
     <div class="block-head"><h2>Nhật ký tín hiệu Mua mạnh: chấm thật</h2></div>
     <p class="mh-lead">Mọi con số ở trên đều tính lại từ quá khứ, mà luật được chọn sau khi đã nhìn quá khứ. Nhật ký này chỉ ghi những tín hiệu xuất hiện từ ngày chốt luật (09/12/2026) trở đi, rồi chấm sau đúng 3 tháng: giá cao hơn là đúng, thấp hơn là sai. Đây mới là bằng chứng luật có tác dụng hay không.</p>
@@ -519,9 +530,9 @@
 <script src="market.js?v=8"></script>
 <script src="profiles.js?v=7"></script>
 <script src="events.js?v=7"></script>
-<script src="world.js?v=10"></script>
+<script src="world.js?v=11"></script>
 <script src="vietnam.js?v=7"></script>
 <script src="tienich.js?v=11"></script>
-<script src="app.js?v=16"></script>
+<script src="app.js?v=19"></script>
 </body>
 </html>

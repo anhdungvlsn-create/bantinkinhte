@@ -162,6 +162,9 @@
     const o = HOLD; if (h) HOLD = h; const r = rate(s); HOLD = o; return r;
   };
   BT.thHold = () => HOLD;
+  BT.thSeries = seriesOf;
+  BT.thKeys = () => [...KEYS, ...STOCKS];
+  BT.thStocks = loadStocks;
   BT.thHoldTxt = holdTxt;
 
   // bảng dài: hiện n dòng đầu, nút Xem thêm / Thu gọn (nhớ trên máy này)

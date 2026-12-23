@@ -316,7 +316,9 @@
     const sw = mk('label', 'switch'); const inp = mk('input'); inp.type = 'checkbox'; inp.checked = dr.ma; inp.onchange = () => { dr.ma = inp.checked; renderDrawer(); }; sw.append(inp, document.createTextNode(' Đường MA50, MA200'));
     const sw2 = mk('label', 'switch'); const inp2 = mk('input'); inp2.type = 'checkbox'; inp2.checked = dr.sig !== false; inp2.onchange = () => { dr.sig = inp2.checked; renderDrawer(); }; sw2.append(inp2, document.createTextNode(' Tín hiệu Mua mạnh'));
     const sigNote = mk('p', 'note dr-sig');
-    tools.append(seg, sw, sw2); const host = mk('div', 'chart'); cb.append(tools, host, sigNote); out.push(cb);
+    const toTH = mk('button', 'linkish dr-th3', 'Xem trên biểu đồ nhiều phương pháp →'); toTH.type = 'button';
+    toTH.onclick = () => { closeDrawer(); location.hash = 'chien-luoc'; BT.need('chien-luoc').then(() => setTimeout(() => BT.openTongHop && BT.openTongHop(k), 300)).catch(() => {}); };
+    tools.append(seg, sw, sw2); const host = mk('div', 'chart'); cb.append(tools, host, sigNote, toTH); out.push(cb);
 
     // đọc nhanh tình hình
     const rd = mk('div', 'card dr-read'); rd.appendChild(mk('h3', '', 'Đọc nhanh tình hình'));

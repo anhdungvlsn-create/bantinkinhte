@@ -854,3 +854,15 @@ select.sel { width: auto; padding: 6px 10px; border-radius: 8px; background: var
 .w-row .al-del:disabled { opacity: .3; cursor: default; }
 #nhat-ky .mh-lead { margin-bottom: 22px; }
 #nk-tbl tr.click { cursor: pointer; } #nk-tbl tr.click:hover { background: var(--panel-2); }
+
+/* ---------- biểu đồ nhiều phương pháp ---------- */
+#tong-hop .mh-lead { margin-bottom: 14px; }
+.th3-meth { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 6px; }
+.th3-meth .chip:not(.on) { opacity: .45; }
+.th3-chart { position: relative; }
+.th3-now { margin: 8px 0 0; }
+#tong-hop h3 { margin-top: 28px; }
+.th3-tbl tr.th3-base td { font-weight: 600; }
+.th3-tbl tr.th3-s td:first-child { color: var(--muted); }
+.th3-tbl td:first-child { white-space: nowrap; }
+.dr-th3 { margin-top: 4px; font-size: .88rem; }
