@@ -901,3 +901,9 @@ select.sel { width: auto; padding: 6px 10px; border-radius: 8px; background: var
 .ng-rank td.ma { white-space: normal; }
 @media (max-width: 760px) { .ng-calc-in { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 640px) { .ng-tbl td.ma { grid-column: 1 / -1; } }
+.ng-hist { margin: -8px 0 18px; }
+.ng-hist p { margin: 0 0 8px; line-height: 1.55; }
+.ng-hist-det summary { cursor: pointer; color: var(--muted); font-size: .88rem; margin: 6px 0; }
+.ng-hist-det .tablewrap { max-height: 360px; overflow: auto; }
+.ng-5y tr.ng-base td { color: var(--muted); font-style: italic; }
+#ng-5y-f { margin: 12px 0; }

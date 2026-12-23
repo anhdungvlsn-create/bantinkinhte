@@ -361,7 +361,7 @@
       if (!x || x.c.length < 120) { host.replaceChildren(mk('div', 'empty', 'Không có đủ dữ liệu cho mã ' + st.k + '.')); $('ng-now').textContent = ''; return; }
       const ev = scan(x), now = stageNow(x, ev); draw(host, x, ev, now);
       $('ng-now').replaceChildren(mk('b', '', st.k + ': '), document.createTextNode(describe(x, ev)));
-      calc.gia = buyPoint(now) || x.c[x.c.length - 1]; calc.fill(); renderCalc();
+      calc.gia = buyPoint(now) || x.c[x.c.length - 1]; calc.fill(); renderCalc(); renderHist(st.k);
       const lb = $('ng-gia-lab'); if (lb) lb.textContent = buyPoint(now) ? 'Giá mua (điểm mua của mẫu hình)' : 'Giá mua (giá đóng cửa gần nhất)';
     }).catch(() => { if (my === seq) host.replaceChildren(mk('div', 'empty', 'Không tải được dữ liệu, thử lại sau.')); });
   }
@@ -450,6 +450,91 @@
     if (rowsEl.length > 40) { const tr = mk('tr'); const c = mk('td', 'muted', 'Và ' + (rowsEl.length - 40) + ' điểm mua cũ hơn.'); c.colSpan = 6; tr.appendChild(c); el.appendChild(tr); }
   }
 
+  // ---------- chấm lại 5 năm qua ----------
+  // lời sau 60 phiên theo giá đóng cửa, và lời nếu bán ngay khi đóng cửa giảm 7% trong 60 phiên đó
+  function ret(x, i) {
+    const g = x.c[i], r = x.c[i + HOLD] / g - 1; let r7 = r;
+    for (let j = i + 1; j <= i + HOLD; j++) if (x.c[j] <= g * 0.93) { r7 = x.c[j] / g - 1; break; }
+    return { r, r7 };
+  }
+  const from5 = () => dayNow() - Math.round(5 * 365.25);
+  // các điểm mua đã đủ 60 phiên trong 5 năm, cộng mẫu "mua ngày bất kỳ" mỗi 5 phiên để so
+  function grade(k, x, ev) {
+    const n = x.c.length, f = from5(), p = pre(x), L = [];
+    entries(ev).forEach((e) => { if (x.d[e.i] >= f && e.i + HOLD < n) L.push(Object.assign({ k, loai: e.loai, d: x.d[e.i], gia: x.c[e.i] }, ret(x, e.i))); });
+    for (let i = 200; i + HOLD < n; i += 5) if (x.d[i] >= f && p.liq[i] >= P.minValue) L.push(Object.assign({ k, loai: 'bk', d: x.d[i], gia: x.c[i] }, ret(x, i)));
+    return L;
+  }
+  const LOAI5 = Object.assign({ bk: 'Mua ngày bất kỳ (để so)' }, LOAI);
+  const nam = (d) => dayDate(d).getFullYear();
+  function summarize(L) {
+    return d3.rollups(L, (a) => {
+      const r = a.map((j) => j.r).sort(d3.ascending);
+      return { n: a.length, w: r.filter((v) => v > 0).length / a.length, avg: d3.mean(r), med: d3.median(r), avg7: d3.mean(a, (j) => j.r7), y: new Map(d3.rollups(a, (b) => ({ n: b.length, avg: d3.mean(b, (j) => j.r) }), (j) => nam(j.d))) };
+    }, (j) => j.loai);
+  }
+  const td5 = (c, t, l) => { const e = mk('td', c, t); if (l) e.dataset.l = l; return e; };
+  const cls = (v) => (v > 0 ? 'up' : v < 0 ? 'down' : '');
+
+  let all5 = null; const f5 = { loai: 'all', show: 50 };
+  async function run5() {
+    const U = universe(); if (!U.length) { toast('Chưa có danh sách cổ phiếu, thử lại sau ít giây.'); return; }
+    const btn = $('ng-5y'); btn.disabled = true; all5 = []; let done = 0;
+    await getMany(U, 6, (b, s) => {
+      b.forEach((k) => { const x = s[k]; if (x && x.c.length > 260) all5.push(...grade(k, x, scan(x))); });
+      done += b.length; $('ng-5y-prog').textContent = 'Đã chấm ' + done + '/' + U.length + ' mã…';
+    });
+    btn.disabled = false; btn.textContent = 'Chấm lại';
+    const ms = new Set(all5.map((j) => j.k)).size;
+    $('ng-5y-prog').textContent = 'Đã chấm ' + ms + ' mã, ' + d3.format(',')(all5.filter((j) => j.loai !== 'bk').length) + ' điểm mua từ ' + fmtDay(from5()) + ' đến phiên đủ 60 phiên gần nhất.';
+    render5();
+  }
+  function render5() {
+    const tb = $('ng-5y-tbl'); if (!tb || !all5) return;
+    const S5 = summarize(all5), yrs = [...new Set(all5.map((j) => nam(j.d)))].sort();
+    $('ng-5y-head').replaceChildren(...['Điểm mua', 'Số lần', 'Tỷ lệ lời', 'Lời TB', 'Trung vị', 'Nếu cắt lỗ 7%'].concat(yrs.map((y) => 'Năm ' + y)).map((t, i) => mk('th', i ? 'num' : '', t)));
+    const bk = S5.find(([l]) => l === 'bk');
+    const rows = S5.slice().sort((a, b) => (a[0] === 'bk' ? -1 : b[0] === 'bk' ? 1 : b[1].avg - a[1].avg));
+    tb.replaceChildren(...rows.map(([l, s]) => {
+      const tr = mk('tr', l === 'bk' ? 'ng-base' : '');
+      tr.append(td5('ma', LOAI5[l]), td5('num', d3.format(',')(s.n), 'Số lần'), td5('num', pc0(s.w), 'Tỷ lệ lời'), td5('num ' + cls(s.avg), fmtPct(s.avg, 1), 'Lời TB'), td5('num ' + cls(s.med), fmtPct(s.med, 1), 'Trung vị'), td5('num ' + cls(s.avg7), fmtPct(s.avg7, 1), 'Nếu cắt lỗ 7%'),
+        ...yrs.map((y) => { const v = s.y.get(y); return td5('num ' + (v ? cls(v.avg - (bk ? (bk[1].y.get(y) || { avg: 0 }).avg : 0)) : ''), v ? fmtPct(v.avg, 1) + ' (' + v.n + ')' : '—', 'Năm ' + y); }));
+      return tr;
+    }));
+    // danh sách từng lần
+    const F = [['all', 'Tất cả']].concat(Object.keys(LOAI).filter((l) => S5.some(([z]) => z === l)).map((l) => [l, LOAI[l]]));
+    $('ng-5y-f').replaceChildren(...F.map(([v, t]) => { const b = mk('button', 'chip' + (f5.loai === v ? ' on' : ''), t); b.type = 'button'; b.onclick = () => { f5.loai = v; f5.show = 50; render5(); }; return b; }));
+    const L = all5.filter((j) => j.loai !== 'bk' && (f5.loai === 'all' || j.loai === f5.loai)).sort((a, b) => b.d - a.d || a.k.localeCompare(b.k));
+    $('ng-5y-list').replaceChildren(...L.slice(0, f5.show).map((j) => {
+      const tr = mk('tr', 'click'); tr.onclick = () => BT.openNenGia(j.k);
+      tr.append(td5('ma', j.k), td5('', LOAI[j.loai], 'Điểm mua'), td5('', fmtDay(j.d), 'Ngày'), td5('num', fmtVnd(j.gia), 'Giá lúc đó'), td5('num ' + cls(j.r), fmtPct(j.r, 1), 'Sau 60 phiên'), td5('num ' + cls(j.r7), fmtPct(j.r7, 1), 'Nếu cắt lỗ 7%'));
+      return tr;
+    }));
+    const more = $('ng-5y-more'); more.hidden = L.length <= f5.show; more.textContent = 'Xem thêm (còn ' + d3.format(',')(L.length - f5.show) + ' lần)';
+  }
+
+  // thành tích 5 năm của riêng mã đang xem
+  const cache5 = {}; let seq5 = 0;
+  function renderHist(k) {
+    const el = $('ng-hist'); if (!el) return; const my = ++seq5;
+    el.replaceChildren(mk('span', 'muted', 'Đang chấm các điểm mua 5 năm qua của ' + k + '…'));
+    (cache5[k] ? Promise.resolve(cache5[k]) : get(k, 6).then((s) => (cache5[k] = s[k] || null))).then((x) => {
+      if (my !== seq5) return;
+      if (!x || x.c.length < 260) { el.replaceChildren(); return; }
+      const L = grade(k, x, scan(x)), E = L.filter((j) => j.loai !== 'bk'), B = L.filter((j) => j.loai === 'bk');
+      const st = (a) => (a.length ? pc0(a.filter((j) => j.r > 0).length / a.length) + ' có lời, TB ' + fmtPct(d3.mean(a, (j) => j.r), 1) : '—');
+      const head = mk('p', '', '');
+      head.append(mk('b', '', k + ' trong 5 năm qua: '), document.createTextNode(E.length ? E.length + ' điểm mua đã đủ 60 phiên, ' + st(E) + ' sau 60 phiên (mua ngày bất kỳ: ' + st(B) + ').' : 'chưa có điểm mua nào đủ 60 phiên.'));
+      const by = d3.rollups(E, (a) => a, (j) => j.loai);
+      const chips = mk('div', 'chips small'); by.forEach(([l, a]) => { const v = d3.mean(a, (j) => j.r); chips.appendChild(mk('span', 'chip stk ' + cls(v), LOAI[l] + ': ' + a.length + ' lần, TB ' + fmtPct(v, 1))); });
+      const det = mk('details', 'ng-hist-det'); det.appendChild(mk('summary', '', 'Xem từng lần'));
+      const tbl = mk('table', 'tbl ng-tbl'); const tb = mk('tbody');
+      E.slice().sort((a, b) => b.d - a.d).forEach((j) => { const tr = mk('tr'); tr.append(td5('', fmtDay(j.d), 'Ngày'), td5('', LOAI[j.loai], 'Điểm mua'), td5('num', fmtVnd(j.gia), 'Giá'), td5('num ' + cls(j.r), fmtPct(j.r, 1), 'Sau 60 phiên'), td5('num ' + cls(j.r7), fmtPct(j.r7, 1), 'Nếu cắt lỗ 7%')); tb.appendChild(tr); });
+      tbl.appendChild(tb); const wrap = mk('div', 'tablewrap'); wrap.appendChild(tbl); det.appendChild(wrap);
+      el.replaceChildren(head, ...(E.length ? [chips, det] : []));
+    }).catch(() => { if (my === seq5) el.replaceChildren(); });
+  }
+
   // ---------- xếp hạng phương pháp ----------
   // kiểm ngày 23/12/2026 trên 711 mã HOSE, HNX (scratch ng3.js): [mẫu hình, cách bán, số lệnh, tỷ lệ lời, lời TB, lời trung vị, số phiên giữ TB] cho 4 năm đầu, rồi [số lệnh, tỷ lệ lời, lời TB, số phiên] cho 2 năm cuối
   const RANK = [["batky","giu",78025,0.4705,0.0081,-0.0104,60,45228,0.4086,0.0008,60],["batky","cat7",78025,0.3423,0.0203,-0.0739,35,47611,0.3013,-0.0008,37],["batky","loi20",78025,0.3835,0.0118,-0.0725,28,47739,0.3271,-0.0031,31],["batky","ma50",78025,0.3664,0.0165,-0.0074,14,49544,0.3148,0.0061,11],["nen thuong","giu",1304,0.5146,0.0402,0.0078,60,668,0.4222,0.0127,60],["nen thuong","cat7",1304,0.3627,0.0346,-0.0734,36,685,0.3051,0.01,35],["nen thuong","loi20",1304,0.3842,0.0171,-0.0727,28,687,0.3479,0.011,27],["nen thuong","ma50",1304,0.3436,0.0298,-0.0459,33,686,0.3324,0.0102,31],["nen thuong","thung",1304,0.309,0.0328,-0.0519,30,686,0.2668,0.0105,30],["nen phang","giu",66,0.4242,-0.0155,-0.0184,60,44,0.3864,0.0713,60],["nen phang","cat7",66,0.3182,0.0025,-0.0714,38,45,0.3333,0.0577,38],["nen phang","loi20",66,0.3182,0.0004,-0.0714,32,45,0.3778,0.0269,28],["nen phang","ma50",66,0.2879,-0.0064,-0.0391,31,45,0.3333,0.1436,37],["nen phang","thung",66,0.2879,0.0074,-0.047,30,45,0.2889,0.0505,32],["test1","giu",399,0.4662,0.0132,-0.0088,60,191,0.3717,0.0059,60],["test1","cat7",399,0.3534,0.016,-0.0739,35,197,0.2487,-0.012,37],["test1","loi20",399,0.3659,0.0098,-0.0736,29,198,0.303,-0.0055,30],["test1","ma50",399,0.3409,0.0167,-0.0425,31,196,0.3061,0.0001,30],["test1","thung",399,0.3333,0.0167,-0.0634,33,197,0.2335,-0.0076,34],["pocket","giu",13771,0.5114,0.0309,0.0055,60,7308,0.4442,0.0199,60],["pocket","cat7",13771,0.3897,0.0339,-0.0714,39,7576,0.3398,0.0144,39],["pocket","loi20",13771,0.415,0.0202,-0.0707,32,7583,0.3636,0.0081,33],["pocket","ma50",13771,0.303,0.0246,-0.025,26,7702,0.2673,0.0194,24],["vcp","giu",162,0.5309,0.0555,0.0053,60,64,0.375,0.0381,60],["vcp","cat7",162,0.4136,0.0563,-0.0706,39,66,0.303,0.04,34],["vcp","loi20",162,0.463,0.0372,-0.0456,30,66,0.3182,-0.0056,28],["vcp","ma50",162,0.3395,0.0434,-0.0239,29,67,0.2239,0.0242,24],["vcp","thung",162,0.3765,0.0586,-0.049,34,67,0.2239,0.0287,26],["darvas","giu",438,0.5046,0.0458,0.0031,60,194,0.4278,0.0199,60],["darvas","cat7",438,0.3242,0.0289,-0.0748,32,196,0.2602,-0.005,31],["darvas","loi20",438,0.363,0.0123,-0.0738,24,196,0.3061,-0.0013,23],["darvas","ma50",438,0.3219,0.019,-0.0579,29,195,0.2513,-0.0031,28],["darvas","thung",438,0.2694,0.0284,-0.056,27,196,0.2194,-0.0003,26],["coc","giu",81,0.4321,0.0345,-0.0266,60,27,0.5926,0.0818,60],["coc","cat7",81,0.3333,0.026,-0.0736,37,27,0.4074,0.0243,38],["coc","loi20",81,0.3827,0.0151,-0.0716,29,27,0.4815,0.0302,32],["coc","ma50",81,0.3457,0.0329,-0.0408,31,27,0.4444,0.0417,50],["coc","thung",81,0.2469,0.0179,-0.0442,29,27,0.3333,0.0256,34]];
@@ -508,6 +593,8 @@
     document.querySelectorAll('#ng-rank-head th[data-s]').forEach((th) => th.addEventListener('click', () => { const s = th.dataset.s; if (rk.sort === s) rk.dir = -rk.dir; else { rk.sort = s; rk.dir = s === 'hang' ? 1 : -1; } renderRank(); }));
     const more = $('ng-rank-more'); if (more) more.addEventListener('click', () => { rk.all = !rk.all; renderRank(); });
     bindCalc(); renderRank();
+    $('ng-5y').addEventListener('click', run5);
+    $('ng-5y-more').addEventListener('click', () => { f5.show += 50; render5(); });
     let drawn = false;
     const onView = () => { if (BT.view === 'chien-luoc' && !drawn) { drawn = true; render(); } };
     BT.on('view', onView); onView();
