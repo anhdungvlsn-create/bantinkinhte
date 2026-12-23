@@ -8,7 +8,7 @@
   const ALIAS = { 'tin-tuc': 'su-kien' };
   const SUBS = [...document.querySelectorAll('#subtabs a')].map((a) => a.dataset.s);
   // script của trang Chiến lược và Học chỉ tải khi cần (hoặc khi trình duyệt rảnh) để trang Hôm nay mở nhanh hơn
-  const LAZY = { 'chien-luoc': ['tin-hieu.js?v=8', 'tong-hop.js?v=3', 'nen-gia.js?v=4', 'strategy.js?v=8'], 'hom-nay': ['tin-hieu.js?v=8', 'nen-gia.js?v=4'], hoc: ['learn.js?v=8'], 'su-kien': ['kiemthu.js?v=1', 'doi-chieu.js?v=1', 'tien-te.js?v=2'] }; const lazyP = {};
+  const LAZY = { 'chien-luoc': ['tin-hieu.js?v=8', 'tong-hop.js?v=4', 'nen-gia.js?v=4', 'strategy.js?v=8'], 'hom-nay': ['tin-hieu.js?v=8', 'nen-gia.js?v=4'], hoc: ['learn.js?v=8'], 'su-kien': ['kiemthu.js?v=1', 'doi-chieu.js?v=1', 'tien-te.js?v=2'] }; const lazyP = {};
   const jsP = {}; // mỗi file chỉ tải một lần dù nhiều trang cùng cần
   const loadJs = (src) => jsP[src] || (jsP[src] = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => { delete jsP[src]; no(new Error(src)); }; document.body.appendChild(sc); }));
   // tải lần lượt vì file sau có thể dùng file trước

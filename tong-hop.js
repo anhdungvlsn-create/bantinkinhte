@@ -87,6 +87,8 @@
     $('th3-now').replaceChildren(mk('b', '', name(st.k) + ' hôm nay: ' + now.length + '/6 phương pháp báo mua. '),
       document.createTextNode(now.length ? now.map((m) => m.ten).join(', ') + '.' : 'Không phương pháp nào báo mua.'));
 
+    renderRank();
+
     // thành tích
     const hold = BT.thHold ? BT.thHold() : 91; const ht = BT.thHoldTxt ? BT.thHoldTxt() : '3 tháng';
     const one = stats(h, x, hold, {}); const all = renderPool(hold).acc;
@@ -106,6 +108,38 @@
       rowOf('Mua ngày bất kỳ (để so sánh)', 'all', 'th3-base'),
       ...M.map((m) => rowOf(m.ten, m.id)),
       rowOf('Đồng thuận: 0 phương pháp', 's0', 'th3-s'), rowOf('Đồng thuận: 1 phương pháp', 's1', 'th3-s'), rowOf('Đồng thuận: 2 phương pháp', 's2', 'th3-s'), rowOf('Đồng thuận: từ 3 phương pháp', 's3', 'th3-s'));
+  }
+
+  // xếp hạng mọi mã theo số phương pháp báo mua ở phiên gần nhất
+  const DAY_M = ['rsi', 'boll', 'macd', 'dd'];
+  function renderRank() {
+    const el = $('th3-rank'); if (!el) return;
+    const F = [['all', 'Tất cả'], ['cp', 'Cổ phiếu VN30'], ['khac', 'Chỉ số, hàng hóa, tiền số'], ['day', 'Có tín hiệu bắt đáy'], ['da', 'Có tín hiệu theo đà']];
+    const keys = BT.thKeys(); const L = [];
+    keys.forEach((k) => {
+      const h = BT.thSeries(k); if (!h || h.c.length < 300) return;
+      const x = calc(h.c), n = h.c.length - 1; const on = M.filter((m) => x.on[m.id][n]);
+      L.push({ k, cp: isStock(k), on, day: on.filter((m) => DAY_M.includes(m.id)).length, d: h.d[n] });
+    });
+    const f = st.rf || 'all';
+    $('th3-rank-f').replaceChildren(...F.map(([v, t]) => { const b = mk('button', 'chip' + (f === v ? ' on' : ''), t); b.type = 'button'; b.onclick = () => { st.rf = v; renderRank(); }; return b; }));
+    const R = L.filter((r) => f === 'all' || (f === 'cp' ? r.cp : f === 'khac' ? !r.cp : f === 'day' ? r.day > 0 : r.on.length - r.day > 0))
+      .sort((a, b) => b.on.length - a.on.length || b.day - a.day || name(a.k).localeCompare(name(b.k)));
+    el.replaceChildren(...R.map((r) => {
+      const it = mk('li', r.k === st.k ? 'on' : ''); const top = mk('div', 'th3-rk');
+      const a = mk('button', 'link', name(r.k)); a.type = 'button'; a.onclick = () => BT.openTongHop(r.k);
+      top.append(a, mk('b', r.on.length >= 2 ? 'up' : r.on.length ? '' : 'muted', r.on.length + '/6'));
+      it.appendChild(top);
+      if (r.on.length) {
+        const ul = mk('ul', 'th3-rm');
+        if (r.day) ul.appendChild(mk('li', '', 'Bắt đáy: ' + r.on.filter((m) => DAY_M.includes(m.id)).map((m) => m.ten).join(', ')));
+        if (r.on.length - r.day) ul.appendChild(mk('li', '', 'Theo đà: ' + r.on.filter((m) => !DAY_M.includes(m.id)).map((m) => m.ten).join(', ')));
+        it.appendChild(ul);
+      }
+      return it;
+    }));
+    if (L.length < keys.length) el.appendChild(mk('li', 'muted', 'Đang tải giá ' + (keys.length - L.length) + ' mã còn lại…'));
+    else if (!R.length) el.appendChild(mk('li', 'muted', 'Không có mã nào.'));
   }
 
   function draw(host, h, x) {

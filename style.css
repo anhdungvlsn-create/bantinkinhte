@@ -961,3 +961,13 @@ select.sel { width: auto; padding: 6px 10px; border-radius: 8px; background: var
 .tt-ev-t { margin: 3px 0; font-weight: 500; }
 .tt-after { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 2px; font-size: .84rem; max-width: 320px; }
 .tt-after li { display: flex; justify-content: space-between; gap: 10px; }
+.th3-rank { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 28px; counter-reset: rk; }
+.th3-rank > li { padding: 8px 0; border-bottom: 1px solid var(--line); counter-increment: rk; }
+.th3-rank > li.muted { counter-increment: none; border: 0; }
+.th3-rk { display: flex; align-items: baseline; gap: 10px; }
+.th3-rk::before { content: counter(rk) "."; color: var(--muted); min-width: 22px; font-size: .85rem; }
+.th3-rank > li.muted .th3-rk::before { content: none; }
+.th3-rk button { flex: 1 1 auto; text-align: left; background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--fg); cursor: pointer; }
+.th3-rk button:hover { text-decoration: underline; }
+.th3-rank > li.on .th3-rk button { color: var(--accent, var(--c1)); }
+.th3-rm { list-style: none; margin: 3px 0 0 32px; padding: 0; font-size: .84rem; color: var(--muted); display: grid; gap: 2px; }
