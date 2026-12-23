@@ -115,17 +115,21 @@
   function renderRank() {
     const el = $('th3-rank'); if (!el) return;
     const F = [['all', 'Tất cả'], ['cp', 'Cổ phiếu VN30'], ['khac', 'Chỉ số, hàng hóa, tiền số'], ['day', 'Có tín hiệu bắt đáy'], ['da', 'Có tín hiệu theo đà']];
+    if (st.full) F[1] = ['cp', 'Cổ phiếu'];
     const keys = BT.thKeys(); const L = [];
     keys.forEach((k) => {
+      if (st.full && isStock(k)) return;
       const h = BT.thSeries(k); if (!h || h.c.length < 300) return;
-      const x = calc(h.c), n = h.c.length - 1; const on = M.filter((m) => x.on[m.id][n]);
-      L.push({ k, cp: isStock(k), on, day: on.filter((m) => DAY_M.includes(m.id)).length, d: h.d[n] });
+      L.push(rankRow(k, h.c, h.d));
     });
+    if (st.full) L.push(...st.full);
     const f = st.rf || 'all';
-    $('th3-rank-f').replaceChildren(...F.map(([v, t]) => { const b = mk('button', 'chip' + (f === v ? ' on' : ''), t); b.type = 'button'; b.onclick = () => { st.rf = v; renderRank(); }; return b; }));
+    $('th3-rank-f').replaceChildren(...F.map(([v, t]) => { const b = mk('button', 'chip' + (f === v ? ' on' : ''), t); b.type = 'button'; b.onclick = () => { st.rf = v; st.rshow = 50; renderRank(); }; return b; }));
     const R = L.filter((r) => f === 'all' || (f === 'cp' ? r.cp : f === 'khac' ? !r.cp : f === 'day' ? r.day > 0 : r.on.length - r.day > 0))
-      .sort((a, b) => b.on.length - a.on.length || b.day - a.day || name(a.k).localeCompare(name(b.k)));
-    el.replaceChildren(...R.map((r) => {
+      .sort((a, b) => b.on.length - a.on.length || b.day - a.day || (b.gt || 0) - (a.gt || 0) || name(a.k).localeCompare(name(b.k)));
+    const more = $('th3-rank-more'); const show = st.rshow || 50;
+    more.hidden = R.length <= show; more.textContent = 'Xem thêm (còn ' + (R.length - show) + ' mã)';
+    el.replaceChildren(...R.slice(0, show).map((r) => {
       const it = mk('li', r.k === st.k ? 'on' : ''); const top = mk('div', 'th3-rk');
       const a = mk('button', 'link', name(r.k)); a.type = 'button'; a.onclick = () => BT.openTongHop(r.k);
       top.append(a, mk('b', r.on.length >= 2 ? 'up' : r.on.length ? '' : 'muted', r.on.length + '/6'));
@@ -138,8 +142,29 @@
       }
       return it;
     }));
-    if (L.length < keys.length) el.appendChild(mk('li', 'muted', 'Đang tải giá ' + (keys.length - L.length) + ' mã còn lại…'));
+    if (!st.full && L.length < keys.length) el.appendChild(mk('li', 'muted', 'Đang tải giá ' + (keys.length - L.length) + ' mã còn lại…'));
     else if (!R.length) el.appendChild(mk('li', 'muted', 'Không có mã nào.'));
+  }
+  function rankRow(k, c, d, gt) {
+    const x = calc(c), n = c.length - 1; const on = M.filter((m) => x.on[m.id][n]);
+    return { k, cp: isStock(k), on, day: on.filter((m) => DAY_M.includes(m.id)).length, d: d[n], gt };
+  }
+  // quét toàn sàn: mã có giá trị giao dịch từ 1 tỷ/phiên, cần 1,5 năm giá
+  let scanning = false;
+  async function scanAll() {
+    if (scanning || !BT.ngGetMany) return;
+    const U = (S.vnList || []).filter((v) => v.gt >= 1e9).sort((a, b) => b.gt - a.gt);
+    const prog = $('th3-full-prog'), btn = $('th3-full');
+    if (!U.length) { prog.textContent = 'Chưa có danh sách cổ phiếu, thử lại sau ít giây.'; return; }
+    scanning = true; btn.disabled = true; const gt = {}; U.forEach((v) => { gt[v.ma] = v.gt; });
+    const out = []; let done = 0, thieu = 0;
+    await BT.ngGetMany(U.map((v) => v.ma), 1.5, (b, s) => {
+      b.forEach((k) => { const x = s[k]; if (x && x.c.length >= 300) out.push(rankRow(k, x.c, x.d, gt[k])); else thieu++; });
+      done += b.length; prog.textContent = 'Đã quét ' + done + '/' + U.length + ' mã…';
+    });
+    st.full = out; st.rshow = 50; scanning = false; btn.disabled = false; btn.textContent = 'Quét lại toàn sàn';
+    prog.textContent = 'Đã xếp hạng ' + out.length + ' cổ phiếu' + (thieu ? ', bỏ ' + thieu + ' mã niêm yết chưa đủ 300 phiên hoặc không tải được' : '') + '.';
+    renderRank();
   }
 
   function draw(host, h, x) {
@@ -203,6 +228,8 @@
       .on('pointerleave', () => { tip.hidden = true; vline.style('display', 'none'); });
   }
 
+  $('th3-full').addEventListener('click', scanAll);
+  $('th3-rank-more').addEventListener('click', () => { st.rshow = (st.rshow || 50) + 50; renderRank(); });
   $('th3-asset').addEventListener('change', (e) => { st.k = e.target.value; store.set('th3.k', st.k); render(); });
   document.querySelectorAll('#th3-range button').forEach((b) => b.addEventListener('click', () => { st.range = +b.dataset.v; store.set('th3.r', st.range); render(); }));
   BT.openTongHop = (k) => { st.k = k; store.set('th3.k', k); render(); const el = $('tong-hop'); if (el) { if (BT.unfold) BT.unfold(el); el.scrollIntoView(); setTimeout(() => el.scrollIntoView(), 900); } };

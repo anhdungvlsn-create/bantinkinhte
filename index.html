@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="style.css?v=28">
+<link rel="stylesheet" href="style.css?v=29">
 <script>try { const t = localStorage.getItem('bt.nen'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
@@ -321,12 +321,15 @@
     <p class="th3-now" id="th3-now"></p>
     <h3>Xếp hạng hôm nay: mã nào nhiều phương pháp báo mua nhất</h3>
     <ul class="tt-list tt-intro">
-      <li>Gồm 44 mã: rổ VN30 và 14 chỉ số, hàng hóa, tiền số.</li>
+      <li>Mặc định gồm 44 mã: rổ VN30 và 14 chỉ số, hàng hóa, tiền số.</li>
+      <li>Bấm "Quét toàn sàn" để xếp hạng mọi cổ phiếu có giao dịch từ 1 tỷ đồng/phiên (mất khoảng nửa phút).</li>
       <li>Bắt đáy: RSI, Bollinger, MACD, giảm 20%. Theo đà: trên MA200, phá đỉnh 52 tuần.</li>
       <li>Bấm vào một mã để xem biểu đồ ở trên.</li>
     </ul>
+    <div class="th3-full-bar"><button type="button" class="btn" id="th3-full">Quét toàn sàn</button><span class="muted small" id="th3-full-prog"></span></div>
     <div class="chips small" id="th3-rank-f"></div>
     <ol class="th3-rank" id="th3-rank"></ol>
+    <button type="button" class="btn ghost more" id="th3-rank-more" hidden></button>
     <p class="note">Nhiều phương pháp cùng báo không có nghĩa là chắc thắng, xem bảng thành tích bên dưới. Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
     <h3>Mỗi phương pháp từng đúng bao nhiêu (giữ <span data-hold3>3 tháng</span>)</h3>
     <div class="card tablewrap"><table class="tbl th3-tbl"><thead><tr><th>Phương pháp</th><th class="num">Riêng <span id="th3-name">—</span></th><th class="num">Số ngày</th><th class="num">Lời TB</th><th class="num">Cả 44 tài sản</th><th class="num">Lời TB</th></tr></thead><tbody id="th3-tbl"></tbody></table></div>
@@ -615,6 +618,6 @@
 <script src="world.js?v=12"></script>
 <script src="vietnam.js?v=7"></script>
 <script src="tienich.js?v=12"></script>
-<script src="app.js?v=28"></script>
+<script src="app.js?v=29"></script>
 </body>
 </html>

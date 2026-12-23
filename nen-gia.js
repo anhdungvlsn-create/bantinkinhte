@@ -564,6 +564,7 @@
   const ngState = {}; let watchT = 0;
   const dayNow = () => Math.floor((Date.now() / 1000 + 7 * 3600) / 86400);
   BT.ngState = (k) => ngState[k] || null;
+  BT.ngGetMany = getMany;
   BT.ngStage = STAGE; BT.ngLoai = LOAI; BT.ngDetail = detail;
   async function refreshWatch() {
     const isStock = (k) => /^[A-Z0-9]{3,4}$/.test(k) && !(S.L && S.L[k]);
