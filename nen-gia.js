@@ -200,7 +200,7 @@
     if (scanning) return; const U = universe();
     if (!U.length) { toast('Chưa có danh sách cổ phiếu, thử lại sau ít giây.'); return; }
     scanning = true; rows = []; const btn = $('ng-scan'); btn.disabled = true;
-    const batches = []; for (let i = 0; i < U.length; i += 40) batches.push(U.slice(i, i + 40));
+    const batches = []; for (let i = 0; i < U.length; i += 15) batches.push(U.slice(i, i + 15)); // lô 15 mã: lô 40 bị Cloudflare cắt còn khoảng 10 mã
     let done = 0;
     const work = async () => {
       while (batches.length) {
@@ -215,7 +215,7 @@
         renderRows();
       }
     };
-    await Promise.all([work(), work()]);
+    await Promise.all([work(), work(), work()]);
     scanning = false; btn.disabled = false; btn.textContent = 'Quét lại';
     $('ng-prog').textContent = 'Đã quét ' + U.length + ' mã có giá trị giao dịch hôm nay từ 1 tỷ đồng, lúc ' + d3.timeFormat('%H:%M')(new Date()) + '.';
     renderRows();

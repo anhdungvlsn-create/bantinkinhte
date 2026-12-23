@@ -1,10 +1,10 @@
 // Cloudflare Pages Function: GET /api/ohlc?k=FPT,HPG,...&y=1.2
 // Giá mở, cao, thấp, đóng cửa (đồng) và khối lượng theo ngày của cổ phiếu Việt Nam, từ VNDirect.
-// Tối đa 40 mã mỗi lần, y là số năm (0,5–6). Mỗi mã cache riêng 6 giờ ở edge nên các lô khác nhau vẫn dùng lại được.
+// Tối đa 20 mã mỗi lần, y là số năm (0,5–6). Mỗi mã cache riêng 6 giờ ở edge nên các lô khác nhau vẫn dùng lại được.
 // Trả về { t, s: { MÃ: { d: [số ngày kể từ 1/1/1970], o, h, l, c, v } }, loi: [mã lỗi] }.
 import { j, dayOf } from '../_lib/danh-muc.js';
 
-const MAX = 40;
+const MAX = 20; // lô lớn hơn bị giới hạn subrequest của Cloudflare cắt bớt
 
 async function one(sym, y, origin, waitUntil) {
   const cache = caches.default; const key = new Request(origin + '/api/ohlc1?k=' + sym + '&y=' + y);
