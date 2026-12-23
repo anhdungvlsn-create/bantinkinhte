@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="style.css?v=26">
+<link rel="stylesheet" href="style.css?v=27">
 <script>try { const t = localStorage.getItem('bt.nen'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
@@ -471,6 +471,32 @@
     <div class="why" id="why"></div>
   </div>
 
+  <div class="block" id="tien-te">
+    <div class="block-head"><h2>Chính sách tiền tệ và VN-Index</h2><p class="sub">Fed và Ngân hàng Nhà nước đổi lãi suất, bơm hay hút tiền thì VN-Index thường đi thế nào sau đó.</p></div>
+    <h3>Hiện tại</h3>
+    <div class="tt-grid" id="tt-now"></div>
+    <h3>Lịch sử cho thấy gì</h3>
+    <ul class="tt-list tt-intro">
+      <li>Tính từ 8/2017 đến nay, trên giá đóng cửa VN-Index.</li>
+      <li>Mốc tính: phiên ngay trước khi tin ra.</li>
+      <li>"3/5 lần tăng" nghĩa là 3 trong 5 lần VN-Index cao hơn mốc.</li>
+      <li>Số lần ít nên chỉ để tham khảo, không phải quy luật.</li>
+    </ul>
+    <div class="tt-grid" id="tt-les"></div>
+    <h3>VN-Index và lãi suất</h3>
+    <div class="chart tt-chart" id="tt-chart"><span class="sk sk-line"></span></div>
+    <ul class="tt-list tt-intro">
+      <li>Khung trên: VN-Index.</li>
+      <li>Khung dưới: lãi suất Fed (cận trên) và lãi suất tái cấp vốn của NHNN, tên ghi trên đường.</li>
+      <li>Vạch đứt xanh: lần bắt đầu nới. Vạch đứt đỏ: lần bắt đầu siết.</li>
+    </ul>
+    <h3>Từng quyết định</h3>
+    <div class="chips small" id="tt-filter"></div>
+    <ul class="tt-events" id="tt-list"></ul>
+    <button type="button" class="btn ghost more" id="tt-more" hidden></button>
+    <p class="note">Lịch quyết định tra cứu ngày 23/12/2026, có nguồn ở từng dòng. Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
+  </div>
+
   <div class="block" id="doi-chieu">
     <div class="block-head"><h2>Vì sao VN-Index và cổ phiếu đổi chiều</h2><p class="sub">Tổng hợp các lần thị trường Việt Nam đổi chiều từ 8/2017 đến nay, nguyên nhân từng lần (có nguồn báo), các yếu tố hay làm thị trường và từng mã đổi chiều, và những yếu tố có lịch cố định đo bằng số thật.</p></div>
     <div class="chart-tools"><span class="note">Tính là đổi chiều khi VN-Index đi ngược ít nhất</span><div class="seg" id="dc-th"><button type="button" data-v="0.1">10%</button><button type="button" data-v="0.15">15%</button><button type="button" data-v="0.2">20%</button></div></div>
@@ -575,22 +601,10 @@
 <!-- ============ HỌC ============ -->
 <section class="view" id="v-hoc" data-v="hoc" hidden>
   <div class="block">
-    <div class="block-head"><h2>Bài học 1 phút hôm nay</h2><p class="sub">Chọn theo tin của ngày, kèm ví dụ bằng số liệu thật đang diễn ra.</p></div>
-    <div class="lesson" id="lesson"></div>
-    <div class="chips small" id="lesson-list"></div>
-  </div>
-
-  <div class="block">
     <div class="block-head"><h2>Sơ đồ nhân quả: tin này ảnh hưởng tới đâu?</h2><p class="sub">Chọn một tình huống để xem tác động lan qua các thị trường theo từng bước. Bấm vào một ô để xem nó chịu ảnh hưởng từ đâu. Con số nhỏ trong ô là biến động thật hôm nay.</p></div>
     <div class="chips" id="cz-shock"></div>
     <div class="cz-wrap"><div class="card cz-graph" id="cz-graph"></div><div class="card cz-steps" id="cz-steps"></div></div>
     <p class="note">Đây là xu hướng thường gặp trong sách giáo khoa. Thực tế giá còn phụ thuộc vào việc tin đã được dự đoán trước hay chưa.</p>
-  </div>
-
-  <div class="block">
-    <div class="block-head"><h2>5 câu ôn hôm nay</h2><p class="sub">Chọn đáp án để xem giải thích. Kết quả được lưu trên máy bạn.</p></div>
-    <div class="quiz-bar"><div class="qprog"><span id="q-prog"></span></div><span id="q-score">—</span><button type="button" class="btn ghost" id="q-reset">Làm lại</button></div>
-    <div class="quiz" id="quiz"></div>
   </div>
 
   <div class="block">
@@ -631,6 +645,6 @@
 <script src="world.js?v=12"></script>
 <script src="vietnam.js?v=7"></script>
 <script src="tienich.js?v=12"></script>
-<script src="app.js?v=24"></script>
+<script src="app.js?v=25"></script>
 </body>
 </html>

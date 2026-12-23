@@ -938,3 +938,26 @@ select.sel { width: auto; padding: 6px 10px; border-radius: 8px; background: var
   .dc-tbl td[data-l]:not(.dc-why)::before { content: attr(data-l); color: var(--muted); font-weight: 400; font-size: .8rem; }
   .dc-bar { grid-template-columns: 130px 1fr 44px; }
 }
+
+/* ---------- chính sách tiền tệ ---------- */
+#tien-te h3 { margin: 22px 0 10px; }
+.tt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; align-items: start; }
+.tt-grid .card { padding: 14px 16px; }
+.tt-grid h4 { margin: 0 0 8px; font-size: .95rem; }
+.tt-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; font-size: .9rem; }
+.tt-list li { display: flex; justify-content: space-between; gap: 10px; }
+.tt-list li > span { flex: 1 1 auto; }
+.tt-intro { margin-bottom: 12px; color: var(--muted); font-size: .86rem; }
+.tt-intro li { display: list-item; list-style: disc; margin-left: 18px; }
+.tt-src { display: block; margin-top: 6px; font-size: .78rem; color: var(--muted); }
+.tt-src a { color: var(--muted); }
+.tt-chart { min-height: 340px; }
+.tt-events { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+.tt-ev { border-left: 3px solid var(--line); padding: 6px 0 8px 12px; }
+.tt-ev.noi { border-left-color: var(--up); }
+.tt-ev.siet { border-left-color: var(--down); }
+.tt-ev-h { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-size: .88rem; }
+.tt-who { font-weight: 600; }
+.tt-ev-t { margin: 3px 0; font-weight: 500; }
+.tt-after { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 2px; font-size: .84rem; max-width: 320px; }
+.tt-after li { display: flex; justify-content: space-between; gap: 10px; }

@@ -271,11 +271,7 @@
   }
   $('gl-q').addEventListener('input', renderGloss); renderGloss();
 
-  initCz(); renderLesson();
-  BT.on('brief', () => { curLesson = null; renderLesson(); renderQuiz(); });
-  BT.on('live', () => { renderLesson(); if (!czShock || czShock.shown.size === czShock.order.length) renderCz(); });
-  BT.on('hist', renderLesson);
+  initCz();
+  BT.on('live', () => { if (!czShock || czShock.shown.size === czShock.order.length) renderCz(); });
   BT.on('theme', () => { renderCz(); });
-  // file này có thể tải sau khi bản tin đã có
-  if (S.brief) renderQuiz();
 })();
