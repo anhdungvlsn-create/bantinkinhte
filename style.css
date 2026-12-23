@@ -866,3 +866,24 @@ select.sel { width: auto; padding: 6px 10px; border-radius: 8px; background: var
 .th3-tbl tr.th3-s td:first-child { color: var(--muted); }
 .th3-tbl td:first-child { white-space: nowrap; }
 .dr-th3 { margin-top: 4px; font-size: .88rem; }
+
+/* ---------- nền giá, bùng nổ, test, pocket pivot ---------- */
+.ng-k { width: 130px; text-transform: uppercase; }
+.ng-chart { position: relative; min-height: 380px; }
+.ng-now { margin: 10px 0 18px; line-height: 1.55; }
+.ng-legend b { color: var(--fg); }
+#nen-gia h3 { margin: 22px 0 8px; }
+#nen-gia .chart-tools { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+#ng-filter { margin: 10px 0; }
+.ng-tbl tr.click { cursor: pointer; }
+.ng-tbl tr.click:hover td { background: var(--panel-2); }
+.ng-tbl td.ma { font-weight: 700; }
+.ng-tbl td.ng-det { white-space: normal; min-width: 260px; color: var(--muted); font-size: .86rem; }
+@media (max-width: 640px) {
+  .ng-tbl thead { display: none; }
+  .ng-tbl, .ng-tbl tbody { display: block; width: 100%; }
+  .ng-tbl tr { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .ng-tbl td { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; border: 0; white-space: normal; min-width: 0; }
+  .ng-tbl td.ng-det { grid-column: 1 / -1; min-width: 0; }
+  .ng-tbl td[data-l]::before { content: attr(data-l); color: var(--muted); font-weight: 400; font-size: .8rem; }
+}

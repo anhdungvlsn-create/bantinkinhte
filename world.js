@@ -318,7 +318,10 @@
     const sigNote = mk('p', 'note dr-sig');
     const toTH = mk('button', 'linkish dr-th3', 'Xem trên biểu đồ nhiều phương pháp →'); toTH.type = 'button';
     toTH.onclick = () => { closeDrawer(); location.hash = 'chien-luoc'; BT.need('chien-luoc').then(() => setTimeout(() => BT.openTongHop && BT.openTongHop(k), 300)).catch(() => {}); };
-    tools.append(seg, sw, sw2); const host = mk('div', 'chart'); cb.append(tools, host, sigNote, toTH); out.push(cb);
+    const toNG = mk('button', 'linkish dr-th3', 'Xem nền giá, khối lượng và pocket pivot →'); toNG.type = 'button';
+    toNG.onclick = () => { closeDrawer(); location.hash = 'chien-luoc'; BT.need('chien-luoc').then(() => setTimeout(() => BT.openNenGia && BT.openNenGia(k), 300)).catch(() => {}); };
+    const isVn = (S.vnList || []).some((x) => x.ma === k);
+    tools.append(seg, sw, sw2); const host = mk('div', 'chart'); cb.append(tools, host, sigNote, toTH); if (isVn) cb.appendChild(toNG); out.push(cb);
 
     // đọc nhanh tình hình
     const rd = mk('div', 'card dr-read'); rd.appendChild(mk('h3', '', 'Đọc nhanh tình hình'));

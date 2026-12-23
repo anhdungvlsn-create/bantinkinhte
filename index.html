@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
 <script>try { const t = localStorage.getItem('bt.nen'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
@@ -323,6 +323,28 @@
     <div class="card tablewrap"><table class="tbl th3-tbl"><thead><tr><th>Phương pháp</th><th class="num">Riêng <span id="th3-name">—</span></th><th class="num">Số ngày</th><th class="num">Lời TB</th><th class="num">Cả 44 tài sản</th><th class="num">Lời TB</th></tr></thead><tbody id="th3-tbl"></tbody></table></div>
     <p class="note">Số là tỷ lệ số ngày giá cao hơn sau <span data-hold3>3 tháng</span>, tính trên 6 năm. Xanh: hơn mua ngày bất kỳ ít nhất 5 điểm, đỏ: kém hơn, nhạt: dưới 20 ngày nên chưa kết luận được. Kiểm riêng 4 năm đầu và 2 năm cuối trên cả 44 tài sản: nhiều phương pháp cùng báo mua không tốt hơn bao nhiêu so với riêng RSI dưới 30, vì các phương pháp bắt đáy thường báo cùng lúc. Đổi thời gian giữ ở mục Tín hiệu mua theo luật. Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
   </div>
+  <div class="block" id="nen-gia">
+    <div class="block-head row"><h2>Nền giá, bùng nổ khối lượng, test và pocket pivot</h2><input class="sel ng-k" id="ng-k" list="ng-list" placeholder="Mã cổ phiếu" aria-label="Mã cổ phiếu" autocomplete="off" spellcheck="false"><datalist id="ng-list"></datalist></div>
+    <p class="mh-lead">Dò bốn mẫu hình quen thuộc trên giá và khối lượng cổ phiếu Việt Nam: giá đi ngang tích lũy thành nền, rồi một phiên bùng nổ vượt nền với khối lượng lớn, sau đó giá lùi về test lại đỉnh nền với khối lượng thấp (test 1, test 2). Pocket pivot là phiên tăng có khối lượng lớn hơn mọi phiên giảm trong 10 phiên trước. Bấm vào biểu đồ để xem từng phiên.</p>
+    <div class="chart-tools"><div class="seg" id="ng-range"><button type="button" data-v="182">6T</button><button type="button" data-v="365">1N</button><button type="button" data-v="730">2N</button></div></div>
+    <p class="note ng-legend">Ô tô màu là nền giá (viền đứt: nền đang hình thành). <b>B</b> bùng nổ, <b>T1</b> <b>T2</b> test lần 1, 2, <b>×</b> phá nền thất bại (đóng cửa thủng đỉnh nền quá 3% trong 20 phiên), chấm xanh trên nến là phiên bật lên vượt giá cao của phiên test, hình thoi trên cột khối lượng là pocket pivot. Đường đứt ở khung khối lượng là trung bình 50 phiên.</p>
+    <div class="chart ng-chart" id="ng-chart"><span class="sk sk-line"></span></div>
+    <p class="ng-now" id="ng-now"></p>
+    <h3>Quét toàn sàn</h3>
+    <p class="note">Quét các mã HOSE, HNX, UPCoM có giá trị giao dịch hôm nay từ 1 tỷ đồng (khoảng 200–300 mã, mất chừng nửa phút). Kết quả là giai đoạn mẫu hình tính đến phiên gần nhất. Bấm một dòng để xem biểu đồ.</p>
+    <div class="chart-tools"><button type="button" class="btn" id="ng-scan">Quét toàn sàn</button><span class="note" id="ng-prog"></span></div>
+    <div class="chips small" id="ng-filter"></div>
+    <div class="card tablewrap"><table class="tbl ng-tbl"><thead><tr><th>Mã</th><th>Giai đoạn</th><th>Chi tiết</th><th class="num">Giá</th><th class="num">GTGD TB 20 phiên</th></tr></thead><tbody id="ng-tbl"><tr><td colspan="5" class="muted">Bấm "Quét toàn sàn" để bắt đầu.</td></tr></tbody></table></div>
+    <h3>Các mẫu hình này đã hiệu quả đến đâu</h3>
+    <p class="note">Kiểm ngày 23/12/2026 trên 711 mã HOSE, HNX, 6 năm giá ngày, chỉ tính mã có giá trị giao dịch từ 1 tỷ đồng/phiên. Mua giá đóng cửa ở phiên có mẫu hình, giữ 60 phiên (khoảng 3 tháng). Luật giữ nguyên theo sách (nền 30–120 phiên, biên độ ≤20%, phiên bùng nổ tăng ≥3% với khối lượng ≥1,5 lần trung bình 50 phiên), không chỉnh tham số cho đẹp số; đã thử thêm lọc thị trường, sức mạnh giá, MA200 và cắt lỗ 7% nhưng không cải thiện ổn định.</p>
+    <div class="card tablewrap"><table class="tbl"><thead><tr><th>Điểm mua</th><th class="num">4 năm đầu: tỷ lệ lời</th><th class="num">Lời TB</th><th class="num">2 năm cuối: tỷ lệ lời</th><th class="num">Lời TB</th><th class="num">Số lần (4 năm đầu)</th></tr></thead><tbody>
+      <tr><td>Mua ngày bất kỳ (để so)</td><td class="num">47%</td><td class="num">+0,8%</td><td class="num">41%</td><td class="num">+0,1%</td><td class="num muted">—</td></tr>
+      <tr><td>Phiên bùng nổ khỏi nền</td><td class="num up">51%</td><td class="num up">+3,8%</td><td class="num">42%</td><td class="num">+1,6%</td><td class="num">1.370</td></tr>
+      <tr><td>Bật lên sau test 1</td><td class="num">47%</td><td class="num">+1,3%</td><td class="num down">37%</td><td class="num">+0,6%</td><td class="num">399</td></tr>
+      <tr><td>Pocket pivot</td><td class="num up">51%</td><td class="num up">+3,1%</td><td class="num">44%</td><td class="num up">+2,0%</td><td class="num">13.771</td></tr>
+    </tbody></table></div>
+    <p class="note">Đọc kết quả cho thật: bùng nổ và pocket pivot nhỉnh hơn mua ngày bất kỳ vài điểm phần trăm, nhưng vẫn chỉ khoảng một nửa số lần có lời, lời trung vị gần 0, và 48% cú bùng nổ thất bại trong 20 phiên. Test 2 quá hiếm (khoảng 55 lần) nên chưa kết luận được. Lợi thế của các mẫu hình này đến từ việc cắt lỗ nhanh khi thất bại và để lãi chạy, không phải từ việc đoán đúng nhiều. Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
+  </div>
   <div class="block" id="nhat-ky">
     <div class="block-head"><h2>Nhật ký tín hiệu Mua mạnh: chấm thật</h2></div>
     <p class="mh-lead">Mọi con số ở trên đều tính lại từ quá khứ, mà luật được chọn sau khi đã nhìn quá khứ. Nhật ký này chỉ ghi những tín hiệu xuất hiện từ ngày chốt luật (09/12/2026) trở đi, rồi chấm sau đúng 3 tháng: giá cao hơn là đúng, thấp hơn là sai. Đây mới là bằng chứng luật có tác dụng hay không.</p>
@@ -530,9 +552,9 @@
 <script src="market.js?v=8"></script>
 <script src="profiles.js?v=7"></script>
 <script src="events.js?v=7"></script>
-<script src="world.js?v=11"></script>
+<script src="world.js?v=12"></script>
 <script src="vietnam.js?v=7"></script>
 <script src="tienich.js?v=11"></script>
-<script src="app.js?v=19"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>
