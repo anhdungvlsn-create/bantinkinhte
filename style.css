@@ -887,3 +887,17 @@ select.sel { width: auto; padding: 6px 10px; border-radius: 8px; background: var
   .ng-tbl td.ng-det { grid-column: 1 / -1; min-width: 0; }
   .ng-tbl td[data-l]::before { content: attr(data-l); color: var(--muted); font-weight: 400; font-size: .8rem; }
 }
+.ng-tbl th[data-s] { cursor: pointer; user-select: none; }
+.ng-tbl th[data-s]:hover, .ng-tbl th.on { color: var(--fg); }
+.ng-tbl th[data-s]::after { content: attr(data-dir); margin-left: 3px; }
+.ng-nganh { margin: 0 0 10px; align-items: center; }
+.ng-calc { margin: 6px 0 22px; }
+.ng-calc h3 { margin: 0 0 10px; }
+.ng-calc-in { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 14px; }
+.ng-calc-in label { display: grid; gap: 4px; font-size: .82rem; color: var(--muted); }
+.ng-calc-in input { font: inherit; font-size: .95rem; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; min-width: 0; }
+.ng-calc-out { margin: 12px 0 4px; line-height: 1.55; }
+.ng-nk-sum { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0 10px; }
+.ng-rank td.ma { white-space: normal; }
+@media (max-width: 760px) { .ng-calc-in { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) { .ng-tbl td.ma { grid-column: 1 / -1; } }
