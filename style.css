@@ -933,6 +933,7 @@ select.sel { width: auto; padding: 6px 10px; border-radius: 8px; background: var
   .dc-tbl tr { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
   .dc-tbl td { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; border: 0; white-space: normal; min-width: 0; }
   .dc-tbl td.dc-why { grid-column: 1 / -1; display: block; min-width: 0; }
+  .dc-tbl td:nth-child(4) { grid-column: 1 / -1; }
   .dc-tbl td[data-l]:not(.dc-why)::before { content: attr(data-l); color: var(--muted); font-weight: 400; font-size: .8rem; }
   .dc-bar { grid-template-columns: 130px 1fr 44px; }
 }
