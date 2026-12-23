@@ -907,3 +907,32 @@ select.sel { width: auto; padding: 6px 10px; border-radius: 8px; background: var
 .ng-hist-det .tablewrap { max-height: 360px; overflow: auto; }
 .ng-5y tr.ng-base td { color: var(--muted); font-style: italic; }
 #ng-5y-f { margin: 12px 0; }
+
+/* ---------- vì sao đổi chiều ---------- */
+.dc-chart { min-height: 260px; }
+.dc-now { margin: 8px 0 18px; line-height: 1.55; }
+#doi-chieu h3 { margin: 24px 0 10px; }
+.dc-tbl td.dc-why { white-space: normal; min-width: 280px; line-height: 1.5; }
+.dc-tags { display: inline-flex; flex-wrap: wrap; gap: 4px; margin: 0 6px 0 0; vertical-align: middle; }
+.dc-tags .chip { font-size: .72rem; padding: 1px 8px; }
+.dc-src { font-size: .8rem; color: var(--muted); }
+.dc-src a { color: var(--muted); }
+.dc-tbl tr.flash td { background: var(--accent-soft); transition: background .3s; }
+.dc-tbl tr.dc-faint td { opacity: .55; }
+.dc-tag { display: grid; gap: 6px; max-width: 640px; }
+.dc-bar { display: grid; grid-template-columns: 190px 1fr 48px; align-items: center; gap: 10px; font-size: .88rem; }
+.dc-bt { height: 10px; background: var(--panel-2); border-radius: 6px; overflow: hidden; }
+.dc-bt i { display: block; height: 100%; background: var(--c1); border-radius: 6px; }
+.dc-cat { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.dc-cat .card { padding: 14px 16px; }
+.dc-cat h4 { margin: 0 0 6px; font-size: .95rem; }
+.dc-cat p { margin: 0 0 6px; font-size: .88rem; line-height: 1.5; }
+@media (max-width: 640px) {
+  .dc-tbl thead { display: none; }
+  .dc-tbl, .dc-tbl tbody { display: block; width: 100%; }
+  .dc-tbl tr { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .dc-tbl td { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; border: 0; white-space: normal; min-width: 0; }
+  .dc-tbl td.dc-why { grid-column: 1 / -1; display: block; min-width: 0; }
+  .dc-tbl td[data-l]:not(.dc-why)::before { content: attr(data-l); color: var(--muted); font-weight: 400; font-size: .8rem; }
+  .dc-bar { grid-template-columns: 130px 1fr 44px; }
+}

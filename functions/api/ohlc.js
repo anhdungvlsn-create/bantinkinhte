@@ -1,9 +1,10 @@
 // Cloudflare Pages Function: GET /api/ohlc?k=FPT,HPG,...&y=1.2
 // Giá mở, cao, thấp, đóng cửa (đồng) và khối lượng theo ngày của cổ phiếu Việt Nam, từ VNDirect.
-// Tối đa 20 mã mỗi lần, y là số năm (0,5–6). Mỗi mã cache riêng 6 giờ ở edge nên các lô khác nhau vẫn dùng lại được.
+// Tối đa 20 mã mỗi lần, y là số năm (0,5–10). Nhận cả chỉ số VNINDEX, VN30, HNX, UPCOM. Mỗi mã cache riêng 6 giờ ở edge nên các lô khác nhau vẫn dùng lại được.
 // Trả về { t, s: { MÃ: { d: [số ngày kể từ 1/1/1970], o, h, l, c, v } }, loi: [mã lỗi] }.
 import { j, dayOf } from '../_lib/danh-muc.js';
 
+const IDX = ['VNINDEX', 'VN30', 'HNX', 'UPCOM']; // chỉ số, dữ liệu từ 8/2017
 const MAX = 20; // lô lớn hơn bị giới hạn subrequest của Cloudflare cắt bớt
 
 async function one(sym, y, origin, waitUntil) {
@@ -20,8 +21,8 @@ async function one(sym, y, origin, waitUntil) {
 
 export async function onRequestGet({ request, waitUntil }) {
   const u = new URL(request.url);
-  const ks = [...new Set((u.searchParams.get('k') || '').toUpperCase().split(',').map((s) => s.trim()).filter((s) => /^[A-Z0-9]{3,4}$/.test(s)))].slice(0, MAX);
-  const y = Math.min(6, Math.max(0.5, +u.searchParams.get('y') || 1.2));
+  const ks = [...new Set((u.searchParams.get('k') || '').toUpperCase().split(',').map((s) => s.trim()).filter((s) => /^[A-Z0-9]{3,4}$/.test(s) || IDX.includes(s)))].slice(0, MAX);
+  const y = Math.min(10, Math.max(0.5, +u.searchParams.get('y') || 1.2));
   if (!ks.length) return new Response(JSON.stringify({ loi: ['thiếu mã'] }), { status: 400, headers: { 'content-type': 'application/json; charset=utf-8' } });
   const res = await Promise.allSettled(ks.map((k) => one(k, y, u.origin, waitUntil)));
   const s = {}; const loi = [];

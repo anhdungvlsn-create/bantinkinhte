@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="style.css?v=24">
 <script>try { const t = localStorage.getItem('bt.nen'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
@@ -471,6 +471,62 @@
     <div class="why" id="why"></div>
   </div>
 
+  <div class="block" id="doi-chieu">
+    <div class="block-head"><h2>Vì sao VN-Index và cổ phiếu đổi chiều</h2><p class="sub">Tổng hợp các lần thị trường Việt Nam đổi chiều từ 8/2017 đến nay, nguyên nhân từng lần (có nguồn báo), các yếu tố hay làm thị trường và từng mã đổi chiều, và những yếu tố có lịch cố định đo bằng số thật.</p></div>
+    <div class="chart-tools"><span class="note">Tính là đổi chiều khi VN-Index đi ngược ít nhất</span><div class="seg" id="dc-th"><button type="button" data-v="0.1">10%</button><button type="button" data-v="0.15">15%</button><button type="button" data-v="0.2">20%</button></div></div>
+    <div class="chart dc-chart" id="dc-chart"><span class="sk sk-line"></span></div>
+    <p class="note">Chấm đỏ là đỉnh, chấm xanh là đáy (theo giá đóng cửa, trục giá dạng log). Bấm một chấm để xem nguyên nhân ở bảng dưới.</p>
+    <p class="dc-now" id="dc-now"></p>
+
+    <h3>Từng lần đổi chiều và nguyên nhân</h3>
+    <div class="card tablewrap"><table class="tbl dc-tbl"><thead><tr><th class="num">#</th><th>Đỉnh/đáy</th><th class="num">VN-Index</th><th class="num">Sau đó</th><th>Nguyên nhân chính</th></tr></thead><tbody id="dc-tbl"></tbody></table></div>
+    <p class="note">Nguyên nhân là tổng hợp từ báo chí tại thời điểm đó, thường có nhiều yếu tố cộng lại; không có cách nào chứng minh chắc chắn một sự kiện "gây ra" đỉnh hay đáy.</p>
+
+    <h3>Yếu tố nào hay có mặt ở các lần đổi chiều</h3>
+    <div class="dc-tag" id="dc-tag"></div>
+
+    <h3>Các sự kiện lớn khác và phản ứng của VN-Index</h3>
+    <div class="card tablewrap"><table class="tbl dc-tbl"><thead><tr><th>Ngày</th><th>Sự kiện</th><th class="num">Phiên đó</th><th class="num">Sau 5 phiên</th><th class="num">Sau 20 phiên</th></tr></thead><tbody id="dc-ev"></tbody></table></div>
+    <p class="note">Phản ứng tính từ giá đóng cửa phiên liền trước ngày sự kiện, tự cập nhật theo giá.</p>
+
+    <h3>Các yếu tố khiến cả thị trường đổi chiều</h3>
+    <div class="dc-cat">
+      <div class="card"><h4>Lãi suất và lượng tiền của Ngân hàng Nhà nước</h4><p>Tiền rẻ và dồi dào đẩy dòng tiền vào cổ phiếu; khi NHNN hút tiền về (phát hành tín phiếu, tăng lãi suất điều hành) hoặc lãi suất huy động tăng, tiền rút khỏi chứng khoán. Đây là yếu tố đứng sau nhiều đỉnh, đáy lớn.</p><p class="muted small">Theo dõi: lãi suất liên ngân hàng qua đêm, tín phiếu và bơm/hút trên thị trường mở, lãi suất huy động 12 tháng.</p></div>
+      <div class="card"><h4>Tỷ giá USD/VND và đồng đô la</h4><p>Khi USD mạnh lên, VND mất giá nhanh, NHNN phải bán ngoại tệ và hút VND về, lãi suất nhích lên; khối ngoại cũng bán vì lỗ tỷ giá.</p><p class="muted small">Theo dõi: tỷ giá ngân hàng và tự do, chỉ số DXY.</p></div>
+      <div class="card"><h4>Fed và thị trường thế giới</h4><p>Fed tăng lãi suất hoặc chứng khoán Mỹ bán tháo thường kéo các thị trường mới nổi giảm theo; Fed hạ lãi suất nới áp lực tỷ giá trong nước.</p><p class="muted small">Theo dõi: lịch họp Fed, S&amp;P 500, lợi suất trái phiếu Mỹ 10 năm (có ở trang Thị trường).</p></div>
+      <div class="card"><h4>Margin và bán giải chấp</h4><p>Dư nợ cho vay ký quỹ lên mức kỷ lục làm thị trường dễ gãy: một nhịp giảm kích hoạt gọi ký quỹ, công ty chứng khoán bán giải chấp, giá giảm tiếp, gây giảm dây chuyền. Đáy thường hình thành khi margin đã được "rửa" sạch.</p><p class="muted small">Theo dõi: dư nợ margin công bố mỗi quý, các phiên giảm sàn hàng loạt với thanh khoản lớn.</p></div>
+      <div class="card"><h4>Khối ngoại và quỹ ETF</h4><p>Bán ròng kéo dài trên các cổ phiếu vốn hóa lớn kéo VN-Index đi xuống; dòng tiền ngoại quay lại (như kỳ vọng nâng hạng) thường đi kèm các nhịp tăng.</p><p class="muted small">Theo dõi: giá trị mua bán ròng của khối ngoại mỗi phiên (trang Thị trường), dòng tiền vào ra các quỹ ETF.</p></div>
+      <div class="card"><h4>Bắt bớ, thanh tra, vụ án lớn</h4><p>Lãnh đạo tập đoàn lớn bị khởi tố, thao túng giá bị xử lý làm mất niềm tin, nhóm cổ phiếu liên quan giảm sàn liên tiếp và kéo cả thị trường.</p><p class="muted small">Theo dõi: tin pháp lý, thanh tra của Ủy ban Chứng khoán, cơ quan điều tra.</p></div>
+      <div class="card"><h4>Trái phiếu doanh nghiệp và bất động sản</h4><p>Khi kênh phát hành trái phiếu tắc, doanh nghiệp bất động sản thiếu tiền trả nợ, rủi ro lan sang ngân hàng và cả thị trường.</p><p class="muted small">Theo dõi: trái phiếu đến hạn, chậm trả lãi, chính sách tháo gỡ bất động sản.</p></div>
+      <div class="card"><h4>Chính sách và nâng hạng thị trường</h4><p>Luật, nghị định mới về chứng khoán, thuế, tín dụng; hệ thống giao dịch mới; FTSE hay MSCI nâng hạng thị trường mở đường cho dòng tiền ngoại lớn.</p><p class="muted small">Theo dõi: các kỳ đánh giá của FTSE (tháng 3, 9) và MSCI (tháng 6), văn bản mới của Bộ Tài chính, Ủy ban Chứng khoán.</p></div>
+      <div class="card"><h4>Địa chính trị, thuế quan</h4><p>Chiến tranh thương mại, thuế quan của Mỹ với hàng Việt Nam, căng thẳng khu vực tác động mạnh vì Việt Nam phụ thuộc xuất khẩu.</p><p class="muted small">Theo dõi: thông báo thuế quan, đàm phán thương mại, tin xung đột.</p></div>
+      <div class="card"><h4>Định giá và tâm lý</h4><p>Khi P/E thị trường cao hơn trung bình nhiều năm và nhà đầu tư mới mở tài khoản ồ ạt, một tin xấu nhỏ cũng đủ làm đổi chiều; khi P/E thấp và thanh khoản cạn, thị trường hay tạo đáy.</p><p class="muted small">Theo dõi: P/E VN-Index, số tài khoản mở mới, thanh khoản toàn thị trường.</p></div>
+      <div class="card"><h4>Mùa báo cáo tài chính</h4><p>Kết quả kinh doanh quý công bố dồn vào cuối tháng 1, 4, 7, 10; lợi nhuận tốt hoặc xấu hơn kỳ vọng làm thị trường và từng ngành đổi nhịp.</p></div>
+      <div class="card"><h4>Dịch bệnh, thiên tai, hàng hóa</h4><p>Dịch COVID, bão lũ lớn, giá dầu hay giá thép biến động mạnh tác động trực tiếp tới lợi nhuận và tâm lý.</p></div>
+    </div>
+
+    <h3>Các yếu tố khiến riêng từng mã đổi chiều</h3>
+    <p class="note">Đo trên 347 mã HOSE, HNX có giá trị giao dịch trung bình từ 1 tỷ đồng (8/2017–12/2026, kiểm ngày 23/12/2026): VN-Index chỉ giải thích khoảng 20% biến động hằng ngày của một cổ phiếu điển hình (25% với biến động theo tháng); khoảng 40% số lần một mã đổi chiều 15% rơi vào ±2 tuần quanh lần đổi chiều 10% của VN-Index, so với 26% nếu ngẫu nhiên. Nghĩa là thị trường chung có kéo, nhưng phần lớn các lần một mã đổi chiều đến từ chuyện riêng của mã đó.</p>
+    <div class="dc-cat">
+      <div class="card"><h4>Kết quả kinh doanh so với kỳ vọng</h4><p>Lợi nhuận quý tăng hay giảm mạnh, đặc biệt khi khác xa dự báo, là lý do phổ biến khiến một mã đổi xu hướng.</p></div>
+      <div class="card"><h4>Cổ tức, phát hành thêm, chia thưởng</h4><p>Phát hành giá rẻ cho cổ đông hiện hữu, trả cổ tức bằng cổ phiếu làm pha loãng; giá điều chỉnh kỹ thuật ở ngày giao dịch không hưởng quyền.</p><p class="muted small">Theo dõi: mục Sự kiện doanh nghiệp sắp tới ở trên.</p></div>
+      <div class="card"><h4>Đại hội cổ đông, kế hoạch năm</h4><p>Kế hoạch lợi nhuận, dự án lớn, mua bán sáp nhập công bố ở đại hội (thường tháng 3–6) hay làm giá đổi nhịp.</p></div>
+      <div class="card"><h4>Lãnh đạo, cổ đông lớn mua bán</h4><p>Lãnh đạo đăng ký bán lượng lớn, hoặc cổ phiếu cầm cố của lãnh đạo bị bán giải chấp, thường mở đầu nhịp giảm; mua vào lượng lớn là tín hiệu ngược lại.</p></div>
+      <div class="card"><h4>Danh sách cho vay ký quỹ</h4><p>Sở giao dịch công bố danh sách cổ phiếu không được cho vay margin theo quý; bị đưa vào danh sách thì người vay phải bán, được đưa ra thì có thêm sức mua.</p></div>
+      <div class="card"><h4>Vào hoặc ra rổ VN30 và các quỹ ETF</h4><p>Rổ VN30 xét lại mỗi nửa năm, các quỹ ETF ngoại cơ cấu mỗi quý; mã được thêm vào có tiền mua bắt buộc, mã bị loại bị bán. Mã hết room ngoại hay được nới room cũng đổi nhịp.</p></div>
+      <div class="card"><h4>Cảnh báo, kiểm soát, ý kiến kiểm toán</h4><p>Bị đưa vào diện cảnh báo, kiểm soát, hạn chế giao dịch, kiểm toán ngoại trừ hoặc chậm nộp báo cáo, có nguy cơ hủy niêm yết.</p></div>
+      <div class="card"><h4>Pháp lý doanh nghiệp</h4><p>Lãnh đạo bị điều tra, dự án bị thanh tra, doanh nghiệp bị xử phạt hoặc dính vụ án.</p></div>
+      <div class="card"><h4>Chu kỳ ngành và giá hàng hóa</h4><p>Giá thép với cổ phiếu thép, giá dầu với dầu khí, giá cá, giá gạo, cước tàu… và chính sách riêng của ngành làm cả nhóm cổ phiếu đổi chiều cùng lúc.</p><p class="muted small">Theo dõi: chỉ số ngành ở trang Thị trường.</p></div>
+      <div class="card"><h4>Thanh khoản thấp, đầu cơ</h4><p>Mã ít giao dịch dễ bị đẩy giá hoặc xả mạnh khi một nhóm nhà đầu tư vào ra, không cần tin tức gì.</p></div>
+    </div>
+
+    <h3>Các yếu tố có lịch cố định: đo bằng số thật</h3>
+    <p class="note">Tính trên giá đóng cửa VN-Index (và VN30 cho phiên đáo hạn) từ 8/2017 đến nay. Lời TB là thay đổi trung bình của khoảng thời gian đó, dao động TB là mức thay đổi trung bình bất kể tăng hay giảm. Mẫu nhỏ (Tết, từng tháng chỉ khoảng 9 lần) nên chỉ để tham khảo.</p>
+    <div class="card tablewrap"><table class="tbl dc-tbl"><thead><tr><th>Khoảng thời gian</th><th class="num">Số lần</th><th class="num">Lời TB</th><th class="num">Tỷ lệ tăng</th><th class="num">Bình thường</th><th class="num">Dao động TB</th><th class="num">Dao động thường</th></tr></thead><tbody id="dc-st"></tbody></table></div>
+    <p class="note" id="dc-st-note"></p>
+    <p class="note">Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
+  </div>
+
   <div class="block">
     <div class="block-head"><h2>Kịch bản 1–2 tuần tới</h2><p class="sub">Xác suất là ước tính của bản tin, được chấm công khai ở sổ dự báo bên dưới.</p></div>
     <div class="stack" id="sc-stack"></div>
@@ -575,6 +631,6 @@
 <script src="world.js?v=12"></script>
 <script src="vietnam.js?v=7"></script>
 <script src="tienich.js?v=12"></script>
-<script src="app.js?v=23"></script>
+<script src="app.js?v=24"></script>
 </body>
 </html>
