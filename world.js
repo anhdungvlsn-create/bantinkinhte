@@ -290,7 +290,7 @@
       mk('h2', '', stock ? k + (st && st.ten && st.ten !== k ? ' – ' + st.ten : '') : nameOf(k)));
     const pr = mk('div', 'dr-price'); pr.append(mk('b', '', typeof price === 'number' ? (stock ? fmtVnd(price) : fmtNum(price)) : '—'), mk('small', 'muted', stock ? 'đồng/cổ phiếu' : live.unit || ''), mk('span', 'pchip ' + updown(chg), typeof chg === 'number' ? arrow(chg) + ' ' + fmtPct(chg).replace(/^[+-]/, '') : '—'));
     tl.appendChild(pr); if (t) tl.appendChild(mk('div', 'muted small', 'Cập nhật ' + fmtHM(new Date(t)) + ' ' + fmtDM(new Date(t)) + ((live && live.src) ? ' · ' + live.src : stock ? ' · SSI iBoard, VNDirect' : '')));
-    if (BT.alertBtn) tl.appendChild(BT.alertBtn(k));
+    if (BT.alertBtn || BT.watchBtn) { const bt = mk('div', 'dr-btns'); if (BT.watchBtn) bt.appendChild(BT.watchBtn(k)); if (BT.alertBtn) bt.appendChild(BT.alertBtn(k)); tl.appendChild(bt); }
     head.appendChild(tl); out.push(head);
 
     // lời/lỗ theo kỳ

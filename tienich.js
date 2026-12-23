@@ -134,6 +134,46 @@
   }
   $('al-add').addEventListener('click', () => openSearch('alert'));
 
+  // ======================= DANH MỤC THEO DÕI =======================
+  // danh sách khóa tài sản hoặc mã cổ phiếu, lưu trên máy này
+  const getW = () => store.get('theodoi', []);
+  const setW = (w) => { store.set('theodoi', w); renderWatch(); document.querySelectorAll('.w-btn').forEach((b) => wBtnText(b)); };
+  BT.watchHas = (k) => getW().includes(k);
+  BT.watchAdd = (k) => { const w = getW(); if (!w.includes(k)) { w.push(k); setW(w); toast('Đã thêm ' + ((cur(k) || {}).n || k) + ' vào danh mục theo dõi.'); } };
+  const watchDel = (k) => setW(getW().filter((x) => x !== k));
+  const wBtnText = (b) => { const on = BT.watchHas(b.dataset.k); b.textContent = on ? '★ Đang theo dõi' : '☆ Theo dõi'; b.classList.toggle('on', on); };
+  BT.watchBtn = (k) => { const b = mk('button', 'btn ghost small w-btn'); b.type = 'button'; b.dataset.k = k; b.onclick = () => (BT.watchHas(k) ? watchDel(k) : BT.watchAdd(k)); wBtnText(b); return b; };
+  const GOI_Y = ['vnindex', 'sjc', 'btc', 'FPT', 'VCB'];
+  function renderWatch() {
+    const el = $('watch'); if (!el) return;
+    const w = getW();
+    if (!w.length) {
+      const box = mk('div', 'empty w-empty'); box.append(mk('span', '', 'Chưa theo dõi gì. Bấm "+ Thêm", hoặc thêm nhanh: '));
+      GOI_Y.forEach((k) => { const c = cur(k); const b = mk('button', 'chip', c ? c.n.split(' – ')[0] : k); b.type = 'button'; b.onclick = () => BT.watchAdd(k); box.appendChild(b); });
+      el.replaceChildren(box); return;
+    }
+    const LB = window.KTTinHieu ? Object.fromEntries(KTTinHieu.LABELS.map((l) => [l.id, l])) : {};
+    el.replaceChildren(...w.map((k, i) => {
+      const c = cur(k); const r = BT.thRate ? BT.thRate(k) : null;
+      const row = mk('div', 'al-row w-row');
+      const left = mk('div', 'al-main');
+      const nm = mk('button', 'al-name', c && !c.stock ? c.n : k); nm.type = 'button'; nm.onclick = () => BT.openAsset(k); if (c) nm.title = c.n;
+      const sig = mk('span', 'small');
+      if (r && r.now && LB[r.now]) sig.append(mk('b', LB[r.now].cls, LB[r.now].ten), document.createTextNode(' · RSI ' + Math.round(r.rsi)));
+      else sig.append(mk('span', 'muted', !BT.thRate ? '' : isStock(k) ? 'Đang tính tín hiệu…' : 'Không có lịch sử giá để tính tín hiệu'));
+      left.append(nm, sig);
+      const st = mk('div', 'al-st');
+      if (c) st.append(mk('b', '', c.f(c.p)), mk('span', 'small ' + updown(c.c), typeof c.c === 'number' ? arrow(c.c) + ' ' + fmtPct(c.c, 1) + ' hôm nay' : ''));
+      else st.append(mk('span', 'muted small', 'Chưa có giá'));
+      const tools = mk('div', 'al-tools');
+      const up = mk('button', 'icon-btn al-del', '↑'); up.type = 'button'; up.title = 'Đưa lên trên'; up.disabled = i === 0;
+      up.onclick = () => { const L = getW(); [L[i - 1], L[i]] = [L[i], L[i - 1]]; setW(L); };
+      const del = mk('button', 'icon-btn al-del', '✕'); del.type = 'button'; del.title = 'Bỏ theo dõi'; del.setAttribute('aria-label', 'Bỏ theo dõi ' + (c ? c.n : k)); del.onclick = () => watchDel(k);
+      tools.append(up, del); row.append(left, st, tools); return row;
+    }));
+  }
+  if ($('w-add')) $('w-add').addEventListener('click', () => openSearch('watch'));
+
   // ======================= Ô TÌM NHANH =======================
   const pal = $('pal'), pq = $('pal-q'), pres = $('pal-res');
   let mode = 'go', items = [], shown = [], sel = 0;
@@ -141,20 +181,23 @@
   const PHO_BIEN = ['vnindex', 'sjc', 'xau', 'usdvnd', 'btc', 'spx'];
   const goHash = (h) => { if (BT.unfold) BT.unfold(document.getElementById(h)); if (location.hash === '#' + h) { const e = document.getElementById(h); if (e) e.scrollIntoView(); else scrollTo(0, 0); } else location.hash = h; };
 
+  const chon = (k) => (mode === 'alert' ? openAlert(k) : mode === 'watch' ? BT.watchAdd(k) : BT.openAsset(k));
+  const TITLE = { alert: ['Thêm cảnh báo giá', 'Chọn tài sản hoặc mã cổ phiếu để đặt cảnh báo…'], watch: ['Thêm vào danh mục theo dõi', 'Chọn tài sản hoặc mã cổ phiếu để theo dõi…'], go: ['Tìm nhanh', 'Tìm tài sản, mã cổ phiếu, sự kiện, thuật ngữ…'] };
+
   function buildIndex() {
     const out = [];
     const asset = (k, x) => {
       const n = (A[k] && A[k].n) || x.n || k; const pf = BT.PROF && BT.PROF[k];
       out.push({ g: 'Tài sản', k, t: n, s: [BT.GNAME && BT.GNAME[x.g], typeof x.price === 'number' ? fmtNum(x.price) + (typeof x.chg === 'number' ? ' · ' + fmtPct(x.chg) : '') : ''].filter(Boolean).join(' · '),
-        code: bo((A[k] && A[k].s) || x.s || k), key: bo([n, k, x.s, x.n, pf && (pf.kw || []).join(' ')].join(' ')), pop: PHO_BIEN.indexOf(k), go: () => (mode === 'alert' ? openAlert(k) : BT.openAsset(k)) });
+        code: bo((A[k] && A[k].s) || x.s || k), key: bo([n, k, x.s, x.n, pf && (pf.kw || []).join(' ')].join(' ')), pop: PHO_BIEN.indexOf(k), go: () => chon(k) });
     };
     Object.entries(S.L).forEach(([k, x]) => { if (typeof x.price === 'number') asset(k, x); });
     (S.vnList || []).forEach((x) => {
       if (!x.gia) return;
       out.push({ g: 'Cổ phiếu', k: x.ma, t: x.ma + (x.ten && x.ten !== x.ma ? ' – ' + x.ten : ''), s: ['HOSE', 'HNX', 'UPCoM'][x.san] + ' · ' + fmtVnd(x.gia) + (typeof x.chg === 'number' ? ' · ' + fmtPct(x.chg) : ''),
-        code: bo(x.ma), key: bo(x.ma + ' ' + (x.ten || '')), vol: x.gt || 0, go: () => (mode === 'alert' ? openAlert(x.ma) : BT.openAsset(x.ma)) });
+        code: bo(x.ma), key: bo(x.ma + ' ' + (x.ten || '')), vol: x.gt || 0, go: () => chon(x.ma) });
     });
-    if (mode === 'alert') return out;
+    if (mode !== 'go') return out;
     document.querySelectorAll('#tabs a').forEach((a) => out.push({ g: 'Trang', t: a.textContent.trim(), s: 'Trang', key: bo(a.textContent), pop: 0, go: () => goHash(a.getAttribute('href').slice(1)) }));
     document.querySelectorAll('#subtabs a').forEach((a) => out.push({ g: 'Trang', t: 'Thị trường › ' + a.textContent.trim(), s: 'Mục', key: bo('thi truong ' + a.textContent), go: () => goHash(a.getAttribute('href').slice(1)) }));
     const VT = { 'hom-nay': 'Hôm nay', 'thi-truong': 'Thị trường', 'chien-luoc': 'Chiến lược', 'su-kien': 'Sự kiện', hoc: 'Học' };
@@ -212,8 +255,8 @@
   function pick(i) { const it = shown[i]; if (!it) return; pal.close(); it.go(); }
   function openSearch(m) {
     mode = m || 'go';
-    pq.placeholder = mode === 'alert' ? 'Chọn tài sản hoặc mã cổ phiếu để đặt cảnh báo…' : 'Tìm tài sản, mã cổ phiếu, sự kiện, thuật ngữ…';
-    $('pal-title').textContent = mode === 'alert' ? 'Thêm cảnh báo giá' : 'Tìm nhanh';
+    pq.placeholder = (TITLE[mode] || TITLE.go)[1];
+    $('pal-title').textContent = (TITLE[mode] || TITLE.go)[0];
     pq.value = ''; items = buildIndex(); renderRes();
     if (!pal.open) pal.showModal(); pq.focus();
     if (mode === 'go' && !BT.GLOSS) BT.need('hoc').then(() => { if (pal.open && mode === 'go') { items = buildIndex(); renderRes(); } }).catch(() => {});
@@ -310,12 +353,12 @@
   }
 
   // ---------- gắn sự kiện ----------
-  BT.on('live', () => { checkAlerts(); renderRecap(); });
-  BT.on('vn', checkAlerts);
-  BT.on('th', checkAlerts);
+  BT.on('live', () => { checkAlerts(); renderRecap(); renderWatch(); });
+  BT.on('vn', () => { checkAlerts(); renderWatch(); });
+  BT.on('th', () => { checkAlerts(); renderWatch(); });
   BT.on('hist', renderRecap);
   BT.on('brief', () => { saveSnap(); renderRecap(); });
   BT.on('news', renderRecap);
   BT.on('fc', renderRecap);
-  renderAlerts();
+  renderAlerts(); renderWatch();
 })();

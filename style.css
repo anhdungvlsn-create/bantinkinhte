@@ -845,3 +845,10 @@ select.sel { width: auto; padding: 6px 10px; border-radius: 8px; background: var
 .block.folded { padding-bottom: 8px; }
 .more-rows { display: block; margin: 8px 0 0; }
 .tbl tr[hidden] { display: none !important; }
+
+/* ---------- danh mục theo dõi ---------- */
+.dr-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.dr-btns .al-btn { margin-top: 0; }
+.w-btn.on { color: var(--accent); border-color: var(--accent); }
+.w-empty { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.w-row .al-del:disabled { opacity: .3; cursor: default; }
