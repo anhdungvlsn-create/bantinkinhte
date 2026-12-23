@@ -327,31 +327,10 @@
       })
       .on('pointerleave', () => { tip.hidden = true; vl.style('display', 'none'); });
   }
-  // điểm mua để vẽ và để máy tính khối lượng dùng: ưu tiên mẫu hình đang chờ, rồi lần vượt gần nhất
+  // điểm mua để vẽ: ưu tiên mẫu hình đang chờ, rồi lần vượt gần nhất
   const ORD = ['vcp', 'coc', 'hop', 'pha', 'bo', 't1', 't2', 'nen'];
   // chỉ dùng điểm mua khi giá chưa vượt quá 5% trên điểm mua, xa hơn thì coi như đã lỡ
   function buyPoint(now) { for (const s of ORD) { const o = okSt(s) && now.out.find((z) => z.st === s); const g = o && (o.gain !== undefined ? o.gain : o.dist); if (o && o.pivot && g <= 0.05) return o.pivot; } return null; }
-
-  // ---------- máy tính khối lượng mua theo rủi ro ----------
-  const parse = (s) => { const v = parseFloat(String(s).replace(/\s/g, '').replace(/\./g, '').replace(',', '.')); return isFinite(v) ? v : null; };
-  const calc = { von: store.get('ng.von', 100e6), rr: store.get('ng.rr', 1), gia: null, cat: 7 };
-  function renderCalc() {
-    const out = $('ng-calc-out'); if (!out) return;
-    const von = calc.von, rr = calc.rr / 100, gia = calc.gia, cat = calc.cat / 100;
-    if (!(von > 0 && rr > 0 && gia > 0 && cat > 0 && cat < 1)) { out.textContent = 'Nhập đủ bốn ô, số lớn hơn 0.'; return; }
-    const lo = von * rr, perSh = gia * cat; let sl = Math.floor(lo / perSh / 100) * 100;
-    const capSl = Math.floor(von / gia / 100) * 100; const capped = sl > capSl; if (capped) sl = capSl;
-    out.replaceChildren(
-      mk('b', '', d3.format(',')(sl) + ' cổ phiếu'), document.createTextNode(' (lô 100), giá trị lệnh ' + fmtVnd(sl * gia) + ' đồng, bằng ' + d3.format('.0%')(sl * gia / von) + ' vốn. '),
-      document.createTextNode('Bán khi giá xuống ' + fmtVnd(gia * (1 - cat)) + ' thì lỗ khoảng ' + fmtVnd(sl * perSh) + ' đồng (' + d3.format('.1%')(sl * perSh / von) + ' vốn), chưa tính phí và trượt giá.'),
-      capped ? mk('span', 'muted', ' Đã giới hạn ở số vốn đang có.') : document.createTextNode(''));
-  }
-  function bindCalc() {
-    const ids = [['ng-von', 'von', 'ng.von'], ['ng-rr', 'rr', 'ng.rr'], ['ng-gia', 'gia'], ['ng-cat', 'cat']];
-    ids.forEach(([id, key, sk]) => { const el = $(id); if (!el) return; el.addEventListener('input', () => { calc[key] = parse(el.value); if (sk && calc[key] > 0) store.set(sk, calc[key]); renderCalc(); }); });
-    const fill = () => { const f = (id, v) => { const el = $(id); if (el && document.activeElement !== el) el.value = d3.format(',')(v); }; f('ng-von', calc.von); f('ng-rr', calc.rr); if (calc.gia) f('ng-gia', Math.round(calc.gia)); f('ng-cat', calc.cat); };
-    fill(); calc.fill = fill;
-  }
 
   let seq = 0;
   function render() {
@@ -365,8 +344,7 @@
       if (!x || x.c.length < 120) { host.replaceChildren(mk('div', 'empty', 'Không có đủ dữ liệu cho mã ' + st.k + '.')); $('ng-now').textContent = ''; return; }
       const ev = scan(x), now = stageNow(x, ev); draw(host, x, ev, now);
       $('ng-now').replaceChildren(mk('b', '', st.k + ': '), document.createTextNode(describe(x, ev)));
-      calc.gia = buyPoint(now) || x.c[x.c.length - 1]; calc.fill(); renderCalc(); renderHist(st.k);
-      const lb = $('ng-gia-lab'); if (lb) lb.textContent = buyPoint(now) ? 'Giá mua (điểm mua của mẫu hình)' : 'Giá mua (giá đóng cửa gần nhất)';
+      renderHist(st.k);
     }).catch(() => { if (my === seq) host.replaceChildren(mk('div', 'empty', 'Không tải được dữ liệu, thử lại sau.')); });
   }
   function show(k) { st.k = k; store.set('ng.k', k); render(); }
@@ -603,7 +581,7 @@
     const them = $('ng-them'), blk = $('nen-gia');
     const setThem = () => { if (them) them.checked = st.them; if (blk) blk.classList.toggle('them', st.them); };
     if (them) them.addEventListener('change', () => { st.them = them.checked; store.set('ng.them', st.them); setThem(); render(); renderRows(); renderJournal(); render5(); renderRank(); });
-    setThem(); bindCalc(); renderRank();
+    setThem(); renderRank();
     $('ng-5y').addEventListener('click', run5);
     $('ng-5y-more').addEventListener('click', () => { f5.show += 50; render5(); });
     let drawn = false;
