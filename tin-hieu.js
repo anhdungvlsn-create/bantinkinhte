@@ -110,7 +110,7 @@
 
   // ---------- giao diện ----------
   const BT = root.BT;
-  const { $, mk, fmtPct, fmtDay, store, A, S, DAY } = BT;
+  const { $, mk, fmtPct, fmtDay, fmtNum, fmtVnd, store, A, S, DAY } = BT;
   const KEYS = ['vnindex', 'vn30', 'spx', 'ndx', 'dji', 'n225', 'hsi', 'xau', 'xag', 'wti', 'tlt', 'nvda', 'btc', 'eth'];
   // rổ VN30
   const STOCKS = ['ACB', 'BCM', 'BID', 'BVH', 'CTG', 'FPT', 'GAS', 'GVR', 'HDB', 'HPG', 'LPB', 'MBB', 'MSN', 'MWG', 'PLX', 'SAB', 'SHB', 'SSB', 'SSI', 'STB', 'TCB', 'TPB', 'VCB', 'VHM', 'VIB', 'VIC', 'VJC', 'VNM', 'VPB', 'VRE'];
@@ -219,6 +219,49 @@
     }
   }
 
+  // ---------- nhật ký: chấm thật từ ngày chốt luật ----------
+  // Luật RSI<30 chốt ngày 09/12/2026, thời gian giữ 3 tháng chốt 23/12/2026. Mọi tín hiệu từ 09/12/2026 trở đi là dữ liệu
+  // luật chưa từng thấy khi được chọn, nên kết quả ở đây là kiểm thật, không phải kiểm lại quá khứ. Không đổi START.
+  const START = Date.UTC(2026, 11, 9) / DAY, KEEP = 91;
+  function renderJournal(rated) {
+    const tb = $('nk-tbl'); if (!tb) return;
+    const now = Math.floor(Date.now() / DAY), out = [];
+    rated.forEach(({ k }) => {
+      // chỉ dùng giá đóng cửa đã chốt, không dùng giá đang chạy trong phiên
+      const s = S.hist[k] || stockHist[k]; const r = s && rate(s); if (!r) return;
+      let lastM = -1e9;
+      r.lab.forEach((l, i) => {
+        if (l !== 'manh') return;
+        const fresh = i - lastM > 10; lastM = i; // cách lần Mua mạnh trước hơn 10 phiên mới là tín hiệu mới
+        if (!fresh || r.d[i] < START) return;
+        const p0 = s.c[i], due = r.d[i] + KEEP; let j = i; while (j < s.d.length && s.d[j] < due) j++;
+        const done = j < s.d.length, p1 = done ? s.c[j] : s.c[s.c.length - 1];
+        out.push({ k, d0: r.d[i], p0, p1, ret: p1 / p0 - 1, done, left: due - now, stock: !!stockHist[k] });
+      });
+    });
+    out.sort((a, b) => b.d0 - a.d0);
+    const done = out.filter((x) => x.done), ok = done.filter((x) => x.ret > 0);
+    const avgAll = avg(out.map((x) => x.ret));
+    $('nk-sum').replaceChildren(
+      mk('div', 'nh-stat', ''), mk('div', 'nh-stat', ''), mk('div', 'nh-stat', ''));
+    const [a, b, c] = $('nk-sum').children;
+    a.append(mk('div', 'nh-lab', 'Tín hiệu đã ghi'), mk('div', 'nh-big', String(out.length)), mk('div', 'note', 'Từ ngày chốt luật 09/12/2026.'));
+    b.append(mk('div', 'nh-lab', 'Đã đủ 3 tháng để chấm'), mk('div', 'nh-big', done.length ? ok.length + '/' + done.length + ' đúng' : '0'),
+      mk('div', 'note', done.length ? 'Đúng nghĩa là giá sau 3 tháng cao hơn giá lúc có tín hiệu.' : 'Lần chấm đầu tiên: ' + (out.length ? fmtDay(d3.min(out, (x) => x.d0) + KEEP) : 'khi có tín hiệu đầu tiên') + '.'));
+    c.append(mk('div', 'nh-lab', 'Lời/lỗ trung bình tới nay'), mk('div', 'nh-big ' + (avgAll > 0 ? 'up' : avgAll < 0 ? 'down' : ''), out.length ? fmtPct(avgAll, 1) : '—'),
+      mk('div', 'note', 'Gồm cả tín hiệu chưa đủ 3 tháng, tính tới giá mới nhất.'));
+    if (!out.length) { const tr = mk('tr'); const e = mk('td', 'muted', 'Chưa có tín hiệu Mua mạnh nào từ 09/12/2026.'); e.colSpan = 6; tr.appendChild(e); tb.replaceChildren(tr); return; }
+    tb.replaceChildren(...out.map((x) => {
+      const f = x.stock ? fmtVnd : fmtNum;
+      const tr = mk('tr', 'click'); tr.onclick = () => BT.openAsset(x.k);
+      tr.append(td('ma', name(x.k)), td('', fmtDay(x.d0), 'Ngày có tín hiệu'), td('num', f(x.p0), 'Giá lúc đó'), td('num', f(x.p1), x.done ? 'Giá sau 3 tháng' : 'Giá đóng cửa mới nhất'),
+        td('num ' + (x.ret > 0 ? 'up' : x.ret < 0 ? 'down' : ''), fmtPct(x.ret, 1), 'Lời/lỗ'),
+        td('num ' + (x.done ? (x.ret > 0 ? 'up' : 'down') : 'muted'), x.done ? (x.ret > 0 ? 'Đúng' : 'Sai') : 'Chấm sau ' + Math.max(0, x.left) + ' ngày', 'Kết quả'));
+      return tr;
+    }));
+    limit(tb, 10);
+  }
+
   function render() {
     if (!S.hist || !$('th-now')) return;
     document.querySelectorAll('[data-hold]').forEach((e) => { e.textContent = holdTxt(); });
@@ -226,7 +269,7 @@
     const rows = [], rated = [];
     [...KEYS, ...STOCKS].forEach((k) => { const s = seriesOf(k); const a = s && analyze(s); if (a) rows.push({ k, a }); const r = s && rate(s); if (r && r.now) rated.push({ k, r }); });
     if (!rows.length) return;
-    renderRate(rated);
+    renderRate(rated); renderJournal(rated);
 
     // đang có tín hiệu
     const act = []; rows.forEach(({ k, a }) => a.sig.filter((s) => s.active).forEach((s) => act.push({ k, a, s, v: verdict(s, a.base) })));

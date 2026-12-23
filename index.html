@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 <script>try { const t = localStorage.getItem('bt.nen'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
@@ -312,6 +312,13 @@
     <div class="card tablewrap"><table class="tbl nh-tbl"><thead><tr><th>Tài sản</th><th>Nhãn hôm nay</th><th class="num">RSI</th><th class="num">So với MA200</th><th class="num">Nhãn này từng lời</th><th class="num">Lời TB</th><th class="num">Số ngày có nhãn</th><th class="num">Mua ngày bất kỳ</th></tr></thead><tbody id="nh-tbl"></tbody></table></div>
     <p class="note">"Nhãn này từng lời": trong 6 năm, những ngày tài sản này mang đúng nhãn hôm nay, bao nhiêu phần trăm số ngày giá cao hơn sau <span data-hold>3 tháng</span>. Với cổ phiếu Việt Nam, tín hiệu Mua mạnh hầu như không hơn mua bừa nếu chỉ giữ 30 ngày, nhưng giữ 3 tháng thì hơn rõ. Để tránh tự lừa mình, luật được chọn trên 4 năm đầu (giá cao hơn 60% số lần, mua bừa 51%) rồi mới kiểm trên 2 năm cuối (72%, mua bừa 48%), số liệu kiểm tháng 12/2026. Nhãn không biết vốn, mục tiêu hay mức chịu rủi ro của bạn. Quá khứ không bảo đảm tương lai. Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
   </div>
+  <div class="block" id="nhat-ky">
+    <div class="block-head"><h2>Nhật ký tín hiệu Mua mạnh: chấm thật</h2></div>
+    <p class="mh-lead">Mọi con số ở trên đều tính lại từ quá khứ, mà luật được chọn sau khi đã nhìn quá khứ. Nhật ký này chỉ ghi những tín hiệu xuất hiện từ ngày chốt luật (09/12/2026) trở đi, rồi chấm sau đúng 3 tháng: giá cao hơn là đúng, thấp hơn là sai. Đây mới là bằng chứng luật có tác dụng hay không.</p>
+    <div class="nh-perf" id="nk-sum"><span class="sk sk-line"></span></div>
+    <div class="card tablewrap"><table class="tbl nk-tbl"><thead><tr><th>Tài sản</th><th>Ngày có tín hiệu</th><th class="num">Giá lúc đó</th><th class="num">Giá đóng cửa mới nhất / sau 3 tháng</th><th class="num">Lời/lỗ</th><th class="num">Kết quả</th></tr></thead><tbody id="nk-tbl"></tbody></table></div>
+    <p class="note">Giá là giá đóng cửa. Một tài sản có tín hiệu lại trong vòng 10 phiên thì vẫn tính là một lần. Luật và ngày bắt đầu không được sửa sau khi đã chốt, để kết quả không bị chỉnh cho đẹp. Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
+  </div>
   <div class="block" id="tin-hieu">
     <div class="block-head"><h2>Tín hiệu mua đang xuất hiện</h2></div>
     <p class="mh-lead">Năm tín hiệu kỹ thuật kinh điển, dò trên giá đóng cửa hằng ngày. Mỗi tín hiệu kèm theo: 6 năm qua, với chính tài sản đó, nó xuất hiện bao nhiêu lần và sau <span data-hold>3 tháng</span> giá lên hay xuống, so với mua vào một ngày bất kỳ.</p>
@@ -515,6 +522,6 @@
 <script src="world.js?v=10"></script>
 <script src="vietnam.js?v=7"></script>
 <script src="tienich.js?v=11"></script>
-<script src="app.js?v=14"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>
