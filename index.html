@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="style.css?v=32">
+<link rel="stylesheet" href="style.css?v=33">
 <script>try { const t = localStorage.getItem('bt.nen'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
@@ -118,7 +118,7 @@
 
 <!-- ============ THỊ TRƯỜNG ============ -->
 <section class="view" id="v-thi-truong" data-v="thi-truong" hidden>
-  <nav class="subtabs" id="subtabs" aria-label="Các mục thị trường">
+  <nav class="subtabs" id="subtabs" data-v="thi-truong" aria-label="Các mục thị trường">
     <a href="#thi-truong/toan-canh" data-s="toan-canh">Toàn cảnh</a>
     <a href="#thi-truong/viet-nam" data-s="viet-nam">Việt Nam</a>
     <a href="#thi-truong/the-gioi" data-s="the-gioi">Chứng khoán thế giới</a>
@@ -305,45 +305,63 @@
 
 <!-- ============ CHIẾN LƯỢC ============ -->
 <section class="view" id="v-chien-luoc" data-v="chien-luoc" hidden>
+  <nav class="subtabs" id="subtabs-cl" data-v="chien-luoc" aria-label="Các mục chiến lược">
+    <a href="#chien-luoc/vi-mo" data-s="vi-mo">Việt Nam 2027</a>
+    <a href="#chien-luoc/gia-tri" data-s="gia-tri">Doanh nghiệp tốt, giá rẻ</a>
+    <a href="#chien-luoc/tin-hieu-mua" data-s="tin-hieu-mua">Tín hiệu mua</a>
+    <a href="#chien-luoc/nhieu-pp" data-s="nhieu-pp">Nhiều phương pháp</a>
+    <a href="#chien-luoc/nen-gia-pane" data-s="nen-gia-pane">Nền giá</a>
+    <a href="#chien-luoc/pp-noi-tieng" data-s="pp-noi-tieng">Phương pháp nổi tiếng</a>
+  </nav>
+
+  <div class="pane" data-s="vi-mo">
   <div class="block" id="vi-mo">
     <div class="block-head"><h2>Việt Nam 2027: chính sách, dòng tiền, ngành hưởng lợi</h2></div>
     <ul class="tt-list tt-intro">
-      <li>Tổng hợp từ báo và báo cáo triển vọng 2027 của các công ty chứng khoán, tra ngày 28/12/2026.</li>
-      <li>Mỗi ý có nguồn bên dưới; chỗ nào chưa tìm được nguồn ghi "chưa có".</li>
-      <li>Dự báo là ý kiến của công ty chứng khoán, có thể sai; các nơi còn bất đồng (ví dụ ngân hàng, dầu khí).</li>
-      <li>Mã có dấu ✓ là mã cũng đạt lọc "Doanh nghiệp tốt" ở mục bên dưới.</li>
+      <li>Theo báo và báo cáo triển vọng của các công ty chứng khoán, tra ngày 28/12/2026. Dự báo có thể sai.</li>
+      <li>Mã có dấu ✓ cũng đạt lọc ở thẻ "Doanh nghiệp tốt, giá rẻ".</li>
     </ul>
     <div id="vm-body"><span class="sk sk-line"></span></div>
     <p class="muted small">Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
   </div>
+  </div>
+
+  <div class="pane" data-s="gia-tri" hidden>
   <div class="block" id="gia-tri">
     <div class="block-head"><h2>Doanh nghiệp tốt, giá rẻ hơn lịch sử (kiểu Buffett)</h2></div>
     <ul class="tt-list tt-intro">
       <li>Warren Buffett: mua doanh nghiệp tốt với giá hợp lý, giữ lâu dài.</li>
-      <li>Web đo 4 điều bằng số liệu báo cáo tài chính 5 năm, luật cố định cho mọi mã.</li>
+      <li>Lọc bằng báo cáo tài chính 5 năm, cùng một luật cho mọi mã.</li>
     </ul>
+    <details class="vm-det gt-how"><summary>Cách lọc (4 tiêu chí)</summary>
     <div class="tt-grid gt-rule">
       <div class="card"><h4>1. Sinh lời cao, đều</h4><ul class="tt-list tt-intro"><li>ROE từ 15% ở ít nhất 4 trong 5 năm và hiện tại.</li><li>ROE: lãi trên mỗi 100 đồng vốn chủ.</li></ul></div>
       <div class="card"><h4>2. Lợi nhuận lớn dần</h4><ul class="tt-list tt-intro"><li>Lãi 4 quý gần nhất cao hơn 5 năm trước.</li><li>Không năm nào lỗ.</li></ul></div>
       <div class="card"><h4>3. Ít nợ</h4><ul class="tt-list tt-intro"><li>Nợ vay không quá vốn chủ.</li><li>Ngân hàng: nợ xấu không quá 2%.</li></ul></div>
       <div class="card"><h4>4. Giá chưa phản ánh</h4><ul class="tt-list tt-intro"><li>P/E hôm nay thấp hơn mức trung bình 5 năm của chính mã đó.</li><li>Ngân hàng dùng P/B.</li></ul></div>
     </div>
+    </details>
     <div class="th3-full-bar"><button type="button" class="btn ghost" id="gt-run">Lọc lại</button><span class="muted small" id="gt-prog">Đang chờ danh sách cổ phiếu…</span></div>
     <div class="chips small" id="gt-f"></div>
     <div class="tt-grid gt-list" id="gt-list"><span class="sk sk-line"></span></div>
     <button type="button" class="btn ghost more" id="gt-more" hidden></button>
-    <h3>Gần đạt: hụt một tiêu chí nhưng đang rẻ</h3>
+    <details class="vm-det"><summary>Gần đạt: hụt một tiêu chí nhưng đang rẻ</summary>
     <ul class="tt-list gt-gan" id="gt-gan"></ul>
-    <h3>Số liệu không nói hết</h3>
+    </details>
+    <details class="vm-det"><summary>Số liệu không nói hết</summary>
     <ul class="tt-list tt-intro">
       <li>Buffett còn xét lợi thế cạnh tranh, ban lãnh đạo, ngành dễ hiểu: phần này phải tự đọc thêm.</li>
       <li>Rẻ hơn lịch sử có thể vì lý do thật: lãi suất tăng, ngành đi xuống, lợi nhuận sắp giảm.</li>
       <li>Khi cả thị trường giảm, nhiều mã cùng "rẻ": nên so thêm với các mã cùng ngành.</li>
       <li>Số liệu là quá khứ (đến quý gần nhất đã công bố), từ Vietcap; giá hôm nay từ SSI.</li>
-      <li>Bấm mã để xem biểu đồ giá ở mục Nền giá bên dưới.</li>
-      <li>Thông tin tham khảo, không phải khuyến nghị đầu tư.</li>
+      <li>Bấm mã để xem biểu đồ giá ở thẻ Nền giá.</li>
     </ul>
+    </details>
+    <p class="muted small">Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
   </div>
+  </div>
+
+  <div class="pane" data-s="tin-hieu-mua" hidden>
   <div class="block" id="nhan">
     <div class="block-head row"><h2>Tín hiệu mua theo luật</h2><label class="nh-hold">Giữ sau tín hiệu <select class="sel" id="nh-hold"><option value="30">30 ngày</option><option value="91" selected>3 tháng</option><option value="182">6 tháng</option></select></label></div>
     <p class="mh-lead">Mỗi tài sản được gắn một nhãn theo một luật cố định, giống nhau cho mọi tài sản và mọi người xem. Dưới mỗi nhãn là thành tích của chính luật đó trên <span id="nh-count">44</span> tài sản (14 chỉ số, hàng hóa, tiền số và 30 cổ phiếu VN30) trong 6 năm, để bạn biết nên tin nó đến đâu. Đổi thời gian giữ ở góc phải.</p>
@@ -351,6 +369,26 @@
     <div class="card tablewrap"><table class="tbl nh-tbl"><thead><tr><th>Tài sản</th><th>Nhãn hôm nay</th><th class="num">RSI</th><th class="num">So với MA200</th><th class="num">Nhãn này từng lời</th><th class="num">Lời TB</th><th class="num">Số ngày có nhãn</th><th class="num">Mua ngày bất kỳ</th></tr></thead><tbody id="nh-tbl"></tbody></table></div>
     <p class="note">"Nhãn này từng lời": trong 6 năm, những ngày tài sản này mang đúng nhãn hôm nay, bao nhiêu phần trăm số ngày giá cao hơn sau <span data-hold>3 tháng</span>. Với cổ phiếu Việt Nam, tín hiệu Mua mạnh hầu như không hơn mua bừa nếu chỉ giữ 30 ngày, nhưng giữ 3 tháng thì hơn rõ. Để tránh tự lừa mình, luật được chọn trên 4 năm đầu (giá cao hơn 60% số lần, mua bừa 51%) rồi mới kiểm trên 2 năm cuối (72%, mua bừa 48%), số liệu kiểm tháng 12/2026. Nhãn không biết vốn, mục tiêu hay mức chịu rủi ro của bạn. Quá khứ không bảo đảm tương lai. Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
   </div>
+  <div class="block" id="tin-hieu">
+    <div class="block-head"><h2>Tín hiệu mua đang xuất hiện</h2></div>
+    <p class="mh-lead">Năm tín hiệu kỹ thuật kinh điển, dò trên giá đóng cửa hằng ngày. Mỗi tín hiệu kèm theo: 6 năm qua, với chính tài sản đó, nó xuất hiện bao nhiêu lần và sau <span data-hold>3 tháng</span> giá lên hay xuống, so với mua vào một ngày bất kỳ.</p>
+    <div class="card tablewrap"><table class="tbl th-now"><thead><tr><th>Tài sản</th><th>Tín hiệu</th><th>Xuất hiện</th><th class="num">Số lần trong 6 năm</th><th class="num">Lời sau <span data-hold>3 tháng</span></th><th class="num">Lời TB</th><th class="num">Mua ngày bất kỳ</th><th class="num">Đánh giá</th></tr></thead><tbody id="th-now"><tr><td colspan="8"><span class="sk sk-line"></span></td></tr></tbody></table></div>
+    <p class="note">"Lời sau <span data-hold>3 tháng</span>" là tỷ lệ số lần giá cao hơn sau <span data-hold>3 tháng</span>. "Từng hiệu quả" nghĩa là tỷ lệ đó cao hơn mua ngày bất kỳ ít nhất 10 điểm và lời trung bình cũng cao hơn. Quá khứ không bảo đảm tương lai. Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
+    <h3>Mỗi tín hiệu từng đúng bao nhiêu, theo tài sản</h3>
+    <div class="card tablewrap"><table class="tbl th-all"><thead id="th-all-head"></thead><tbody id="th-all"></tbody></table></div>
+    <p class="note">Ô là tỷ lệ lần giá cao hơn sau <span data-hold>3 tháng</span>. Xanh: từng tốt hơn mua bừa, đỏ: từng kém hơn, nhạt: dưới 5 lần nên chưa kết luận được. Ô viền đậm là tín hiệu đang có. Bấm một dòng để xem biểu đồ.</p>
+    <div class="model-list" id="th-list"></div>
+  </div>
+  <div class="block" id="nhat-ky">
+    <div class="block-head"><h2>Nhật ký tín hiệu Mua mạnh: chấm thật</h2></div>
+    <p class="mh-lead">Mọi con số ở trên đều tính lại từ quá khứ, mà luật được chọn sau khi đã nhìn quá khứ. Nhật ký này chỉ ghi những tín hiệu xuất hiện từ ngày chốt luật (09/12/2026) trở đi, rồi chấm sau đúng 3 tháng: giá cao hơn là đúng, thấp hơn là sai. Đây mới là bằng chứng luật có tác dụng hay không.</p>
+    <div class="nh-perf" id="nk-sum"><span class="sk sk-line"></span></div>
+    <div class="card tablewrap"><table class="tbl nk-tbl"><thead><tr><th>Tài sản</th><th>Ngày có tín hiệu</th><th class="num">Giá lúc đó</th><th class="num">Giá đóng cửa mới nhất / sau 3 tháng</th><th class="num">Lời/lỗ</th><th class="num">Kết quả</th></tr></thead><tbody id="nk-tbl"></tbody></table></div>
+    <p class="note">Giá là giá đóng cửa. Một tài sản có tín hiệu lại trong vòng 10 phiên thì vẫn tính là một lần. Luật và ngày bắt đầu không được sửa sau khi đã chốt, để kết quả không bị chỉnh cho đẹp. Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
+  </div>
+  </div>
+
+  <div class="pane" data-s="nhieu-pp" hidden>
   <div class="block" id="tong-hop">
     <div class="block-head row"><h2>Biểu đồ nhiều phương pháp</h2><select class="sel" id="th3-asset" aria-label="Chọn tài sản"></select></div>
     <p class="mh-lead">Sáu phương pháp tìm điểm mua trên cùng một biểu đồ: bốn kiểu bắt đáy (RSI, Bollinger, MACD, giảm 20%) và hai kiểu theo đà (trên MA200, phá đỉnh 52 tuần). Chấm màu là ngày phương pháp bắt đầu báo mua. Dải dưới cùng đếm bao nhiêu phương pháp cùng báo mua mỗi ngày.</p>
@@ -374,6 +412,9 @@
     <div class="card tablewrap"><table class="tbl th3-tbl"><thead><tr><th>Phương pháp</th><th class="num">Riêng <span id="th3-name">—</span></th><th class="num">Số ngày</th><th class="num">Lời TB</th><th class="num">Cả 44 tài sản</th><th class="num">Lời TB</th></tr></thead><tbody id="th3-tbl"></tbody></table></div>
     <p class="note">Số là tỷ lệ số ngày giá cao hơn sau <span data-hold3>3 tháng</span>, tính trên 6 năm. Xanh: hơn mua ngày bất kỳ ít nhất 5 điểm, đỏ: kém hơn, nhạt: dưới 20 ngày nên chưa kết luận được. Kiểm riêng 4 năm đầu và 2 năm cuối trên cả 44 tài sản: nhiều phương pháp cùng báo mua không tốt hơn bao nhiêu so với riêng RSI dưới 30, vì các phương pháp bắt đáy thường báo cùng lúc. Đổi thời gian giữ ở mục Tín hiệu mua theo luật. Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
   </div>
+  </div>
+
+  <div class="pane" data-s="nen-gia-pane" hidden>
   <div class="block" id="nen-gia">
     <div class="block-head row"><h2>Nền giá, bùng nổ khối lượng, test và pocket pivot</h2><input class="sel ng-k" id="ng-k" list="ng-list" placeholder="Mã cổ phiếu" aria-label="Mã cổ phiếu" autocomplete="off" spellcheck="false"><datalist id="ng-list"></datalist></div>
     <ul class="tt-list tt-intro ng-goc">
@@ -425,23 +466,9 @@
     <div class="card tablewrap"><table class="tbl ng-tbl"><thead><tr><th>Mã</th><th>Điểm mua</th><th>Ngày</th><th class="num">Giá lúc đó</th><th class="num">Sau 60 phiên</th><th class="num">Nếu cắt lỗ 7%</th></tr></thead><tbody id="ng-5y-list"></tbody></table></div>
     <button type="button" class="btn ghost more" id="ng-5y-more" hidden></button>
   </div>
-  <div class="block" id="nhat-ky">
-    <div class="block-head"><h2>Nhật ký tín hiệu Mua mạnh: chấm thật</h2></div>
-    <p class="mh-lead">Mọi con số ở trên đều tính lại từ quá khứ, mà luật được chọn sau khi đã nhìn quá khứ. Nhật ký này chỉ ghi những tín hiệu xuất hiện từ ngày chốt luật (09/12/2026) trở đi, rồi chấm sau đúng 3 tháng: giá cao hơn là đúng, thấp hơn là sai. Đây mới là bằng chứng luật có tác dụng hay không.</p>
-    <div class="nh-perf" id="nk-sum"><span class="sk sk-line"></span></div>
-    <div class="card tablewrap"><table class="tbl nk-tbl"><thead><tr><th>Tài sản</th><th>Ngày có tín hiệu</th><th class="num">Giá lúc đó</th><th class="num">Giá đóng cửa mới nhất / sau 3 tháng</th><th class="num">Lời/lỗ</th><th class="num">Kết quả</th></tr></thead><tbody id="nk-tbl"></tbody></table></div>
-    <p class="note">Giá là giá đóng cửa. Một tài sản có tín hiệu lại trong vòng 10 phiên thì vẫn tính là một lần. Luật và ngày bắt đầu không được sửa sau khi đã chốt, để kết quả không bị chỉnh cho đẹp. Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
   </div>
-  <div class="block" id="tin-hieu">
-    <div class="block-head"><h2>Tín hiệu mua đang xuất hiện</h2></div>
-    <p class="mh-lead">Năm tín hiệu kỹ thuật kinh điển, dò trên giá đóng cửa hằng ngày. Mỗi tín hiệu kèm theo: 6 năm qua, với chính tài sản đó, nó xuất hiện bao nhiêu lần và sau <span data-hold>3 tháng</span> giá lên hay xuống, so với mua vào một ngày bất kỳ.</p>
-    <div class="card tablewrap"><table class="tbl th-now"><thead><tr><th>Tài sản</th><th>Tín hiệu</th><th>Xuất hiện</th><th class="num">Số lần trong 6 năm</th><th class="num">Lời sau <span data-hold>3 tháng</span></th><th class="num">Lời TB</th><th class="num">Mua ngày bất kỳ</th><th class="num">Đánh giá</th></tr></thead><tbody id="th-now"><tr><td colspan="8"><span class="sk sk-line"></span></td></tr></tbody></table></div>
-    <p class="note">"Lời sau <span data-hold>3 tháng</span>" là tỷ lệ số lần giá cao hơn sau <span data-hold>3 tháng</span>. "Từng hiệu quả" nghĩa là tỷ lệ đó cao hơn mua ngày bất kỳ ít nhất 10 điểm và lời trung bình cũng cao hơn. Quá khứ không bảo đảm tương lai. Thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
-    <h3>Mỗi tín hiệu từng đúng bao nhiêu, theo tài sản</h3>
-    <div class="card tablewrap"><table class="tbl th-all"><thead id="th-all-head"></thead><tbody id="th-all"></tbody></table></div>
-    <p class="note">Ô là tỷ lệ lần giá cao hơn sau <span data-hold>3 tháng</span>. Xanh: từng tốt hơn mua bừa, đỏ: từng kém hơn, nhạt: dưới 5 lần nên chưa kết luận được. Ô viền đậm là tín hiệu đang có. Bấm một dòng để xem biểu đồ.</p>
-    <div class="model-list" id="th-list"></div>
-  </div>
+
+  <div class="pane" data-s="pp-noi-tieng" hidden>
   <div class="block">
     <div class="block-head"><h2>Phương pháp đầu tư nổi tiếng: chạy thử trên giá thật</h2><p class="sub">Chọn tài sản, khoảng thời gian và số vốn. Trang mô phỏng từng phương pháp trên giá đóng cửa thật, tính bằng VND (tài sản USD quy đổi theo tỷ giá từng ngày), có tính phí giao dịch. Tiền chưa đầu tư được tính lãi tiết kiệm.</p></div>
     <div class="card bt-form">
@@ -462,6 +489,7 @@
   <div class="block">
     <div class="block-head"><h2>Hiểu từng phương pháp</h2><p class="sub">Ai nghĩ ra, quy tắc cụ thể, điểm mạnh, điểm yếu và hợp với ai.</p></div>
     <div class="methods" id="methods"></div>
+  </div>
   </div>
 </section>
 
@@ -666,6 +694,6 @@
 <script src="world.js?v=12"></script>
 <script src="vietnam.js?v=7"></script>
 <script src="tienich.js?v=12"></script>
-<script src="app.js?v=33"></script>
+<script src="app.js?v=34"></script>
 </body>
 </html>

@@ -10,7 +10,7 @@
   const ty = (v) => d3.format(',.0f')(v).replace(/,/g, '.') + ' tỷ';
   const med = (a) => { const b = a.filter((v) => v !== null && isFinite(v)).sort((p, q) => p - q); return b.length ? b[b.length >> 1] : null; };
   const tenNganh = (c) => { const a = c && ((BT.A && BT.A[c]) || (S.L && S.L[c])); return a && a.n ? a.n.split(' (')[0] : ''; };
-  const st = { f: store.get('gt.f', 're'), show: 30 };
+  const st = { f: store.get('gt.f', 're'), show: 12 };
   let rows = null, running = false, loi = [];
 
   // tính các tiêu chí của một mã từ chuỗi quý
@@ -72,24 +72,22 @@
     const F = [['re', 'Tốt và rẻ hơn lịch sử'], ['tot', 'Tất cả mã đạt chất lượng'], ['nh', 'Ngân hàng'], ['khac', 'Doanh nghiệp khác']];
     if (BT.vimo) F.push(['n27', 'Được công ty chứng khoán nêu tên cho 2027']);
     const cnt = { re: tot.filter((r) => r.re).length, tot: tot.length, nh: tot.filter((r) => r.bank).length, khac: tot.filter((r) => !r.bank).length, n27: tot.filter((r) => tot27(r.k).length).length };
-    $('gt-f').replaceChildren(...F.map(([v, t]) => { const b = mk('button', 'chip' + (st.f === v ? ' on' : ''), t + ' (' + cnt[v] + ')'); b.type = 'button'; b.onclick = () => { st.f = v; st.show = 30; store.set('gt.f', v); render(); }; return b; }));
+    $('gt-f').replaceChildren(...F.map(([v, t]) => { const b = mk('button', 'chip' + (st.f === v ? ' on' : ''), t + ' (' + cnt[v] + ')'); b.type = 'button'; b.onclick = () => { st.f = v; st.show = 12; store.set('gt.f', v); render(); }; return b; }));
     const L = tot.filter((r) => (st.f === 're' ? r.re : st.f === 'nh' ? r.bank : st.f === 'khac' ? !r.bank : st.f === 'n27' ? tot27(r.k).length : true))
       .sort((a, b) => (a.giam === null) - (b.giam === null) || a.giam - b.giam);
     host.replaceChildren(...L.slice(0, st.show).map((r) => {
       const c = mk('article', 'card gt-card');
       const h = mk('div', 'gt-h'); const a = mk('button', 'linkish', r.k); a.type = 'button'; a.title = 'Xem biểu đồ giá'; a.onclick = () => BT.openNenGia && BT.openNenGia(r.k);
-      h.append(a, mk('span', 'muted small', [(r.ten || '').replace(/^[-\s]+/, '').replace(/^Ngân hàng Thương mại Cổ phần /i, 'Ngân hàng ').replace(/^(TCT|Tổng Công ty) /i, '').replace(/ - Công ty Cổ phần$/i, '').replace(/^./, (z) => z.toUpperCase()), tenNganh(r.ng)].filter(Boolean).join(' · ')));
+      h.append(a, mk('span', 'muted small', [(r.ten || '').replace(/^[-\s]+/, '').replace(/^Ngân hàng Thương mại Cổ phần /i, 'Ngân hàng ').replace(/^(TCT|Tổng Công ty) /i, '').replace(/ - Công ty Cổ phần$/i, '').replace(/^./, (z) => z.toUpperCase()), tenNganh(r.ng), ty(r.cap)].filter(Boolean).join(' · ')));
       if (r.giam !== null) h.appendChild(mk('b', r.re ? 'up' : 'muted', r.re ? 'Rẻ hơn ' + pc0(-r.giam) : 'Đắt hơn ' + pc0(r.giam)));
       c.appendChild(h);
       const ul = mk('ul', 'tt-list');
       const li = (t, v, cls) => { const e = mk('li'); e.append(mk('span', 'muted', t), mk('b', cls || '', v)); return e; };
       ul.append(
-        li('ROE hiện tại', pc0(r.roeNow)),
-        li('ROE thấp nhất 5 năm', pc0(r.roeMin) + ' (' + r.roeOk + '/5 năm ≥15%)'),
-        li('Lợi nhuận tăng mỗi năm', fmtPct(r.cagr, 1) + ' (5 năm)', r.cagr > 0 ? 'up' : 'down'),
+        li('ROE (thấp nhất 5 năm)', pc0(r.roeNow) + ' (' + pc0(r.roeMin) + ')'),
+        li('Lãi tăng mỗi năm', fmtPct(r.cagr, 1), r.cagr > 0 ? 'up' : 'down'),
         r.bank ? li('Nợ xấu', d3.format('.2%')(r.npl).replace('.', ',')) : r.tc ? li('Nợ/vốn', 'không xét (tài chính)') : li('Nợ/vốn', n1(r.de)),
-        li(r.bank ? 'P/B hôm nay / TB 5 năm' : 'P/E hôm nay / TB 5 năm', n1(r.now) + ' / ' + n1(r.hist)),
-        li('Vốn hóa', ty(r.cap)));
+        li((r.bank ? 'P/B' : 'P/E') + ' nay / TB 5 năm', n1(r.now) + ' / ' + n1(r.hist)));
       if (r.dy > 0) ul.appendChild(li('Cổ tức tiền mặt', pc0(r.dy) + '/năm'));
       tot27(r.k).forEach((e) => ul.appendChild(li('Năm 2027', e.n + (e.dg === 'trung_tinh' ? ', trung tính' : '') + ' (' + e.ai.join(', ') + ')', e.dg === 'tich_cuc' ? 'up' : '')));
       c.appendChild(ul); return c;
@@ -102,7 +100,7 @@
     $('gt-gan').replaceChildren(...gan.map((r) => { const e = mk('li'); const a = mk('button', 'linkish', r.k); a.type = 'button'; a.onclick = () => BT.openNenGia && BT.openNenGia(r.k); e.append(a, mk('span', 'muted', ' hụt: ' + why(r) + ', ROE ' + pc0(r.roeNow) + ', rẻ hơn lịch sử ' + pc0(-r.giam))); return e; }));
   }
 
-  $('gt-more').addEventListener('click', () => { st.show += 30; render(); });
+  $('gt-more').addEventListener('click', () => { st.show += 24; render(); });
   $('gt-run').addEventListener('click', () => run());
   const go = () => { if (BT.view === 'chien-luoc' && !rows && S.vnList) run(); };
   BT.on('view', go); BT.on('vn', go); BT.on('vimo', render); go();

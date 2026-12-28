@@ -1001,3 +1001,12 @@ select.sel { width: auto; padding: 6px 10px; border-radius: 8px; background: var
 .vm-det summary { cursor: pointer; font-weight: 600; }
 .vm-li li { display: block; padding: 8px 0; }
 .vm-li li > div { margin-top: 2px; }
+.vm-ly { margin: 2px 0 4px; }
+.vm-more { margin-top: 6px; }
+.vm-more summary { cursor: pointer; color: var(--muted); font-size: .85rem; }
+.vm-more[open] summary { margin-bottom: 4px; }
+.gt-how { margin-bottom: 10px; }
+.gt-how .gt-rule { margin: 10px 0 4px; }
+#gia-tri > .vm-det:last-of-type { border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+/* thanh mục con dính ngay dưới thanh trên cùng (chiều cao đo trong app.js) */
+.subtabs, .ev-dayh { top: var(--top-h, 58px); }

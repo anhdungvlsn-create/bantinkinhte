@@ -6,30 +6,37 @@
   // ---------- điều hướng theo #hash ----------
   const VIEWS = ['hom-nay', 'thi-truong', 'chien-luoc', 'su-kien', 'hoc'];
   const ALIAS = { 'tin-tuc': 'su-kien' };
-  const SUBS = [...document.querySelectorAll('#subtabs a')].map((a) => a.dataset.s);
+  // trang có thanh mục con: Thị trường, Chiến lược (mỗi lần chỉ hiện một mục)
+  const SUBN = {}; document.querySelectorAll('nav.subtabs[data-v]').forEach((n) => { SUBN[n.dataset.v] = [...n.querySelectorAll('a')].map((a) => a.dataset.s); });
+  const SUBS = SUBN['thi-truong'] || [];
   // script của trang Chiến lược và Học chỉ tải khi cần (hoặc khi trình duyệt rảnh) để trang Hôm nay mở nhanh hơn
-  const LAZY = { 'chien-luoc': ['vi-mo.js?v=1', 'gia-tri.js?v=2', 'tin-hieu.js?v=8', 'tong-hop.js?v=5', 'nen-gia.js?v=7', 'strategy.js?v=8'], 'hom-nay': ['tin-hieu.js?v=8', 'nen-gia.js?v=7'], hoc: ['learn.js?v=8'], 'su-kien': ['kiemthu.js?v=1', 'doi-chieu.js?v=1', 'tien-te.js?v=2'] }; const lazyP = {};
+  const LAZY = { 'chien-luoc': ['vi-mo.js?v=2', 'gia-tri.js?v=3', 'tin-hieu.js?v=8', 'tong-hop.js?v=5', 'nen-gia.js?v=7', 'strategy.js?v=8'], 'hom-nay': ['tin-hieu.js?v=8', 'nen-gia.js?v=7'], hoc: ['learn.js?v=8'], 'su-kien': ['kiemthu.js?v=1', 'doi-chieu.js?v=1', 'tien-te.js?v=2'] }; const lazyP = {};
   const jsP = {}; // mỗi file chỉ tải một lần dù nhiều trang cùng cần
   const loadJs = (src) => jsP[src] || (jsP[src] = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => { delete jsP[src]; no(new Error(src)); }; document.body.appendChild(sc); }));
   // tải lần lượt vì file sau có thể dùng file trước
   BT.need = (v) => lazyP[v] || (lazyP[v] = (LAZY[v] || []).reduce((p, src) => p.then(() => loadJs(src)), Promise.resolve()).catch((e) => { delete lazyP[v]; throw e; }));
-  let sub = store.get('sub', 'toan-canh'); if (!SUBS.includes(sub)) sub = 'toan-canh';
+  const skey = (v) => (v === 'thi-truong' ? 'sub' : 'sub.' + v);
+  const subOf = {}; Object.keys(SUBN).forEach((v) => { const x = store.get(skey(v), SUBN[v][0]); subOf[v] = SUBN[v].includes(x) ? x : SUBN[v][0]; });
+  let sub = subOf['thi-truong'];
   function route() {
     let [h, s2] = location.hash.slice(1).split('?')[0].split('/'); h = ALIAS[h] || h;
     let v = VIEWS.includes(h) ? h : null; let target = null;
     if (!v && h) { const el = document.getElementById(h); const sec = el && el.closest('.view'); if (sec) { v = sec.dataset.v; target = el; const sb = el.closest('.pane'); if (sb) s2 = sb.dataset.s; } }
     v = v || 'hom-nay';
-    const subChanged = v === 'thi-truong' && SUBS.includes(s2) && s2 !== sub; if (subChanged) { sub = s2; store.set('sub', sub); }
+    const subChanged = !!SUBN[v] && SUBN[v].includes(s2) && s2 !== subOf[v]; if (subChanged) { subOf[v] = s2; store.set(skey(v), s2); }
+    sub = subOf['thi-truong'];
     const changed = BT.view !== v; BT.view = v; BT.sub = sub;
     document.querySelectorAll('.view').forEach((s) => { s.hidden = s.dataset.v !== v; });
     document.querySelectorAll('#tabs a').forEach((a) => { const on = a.dataset.v === v; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    document.querySelectorAll('#v-thi-truong .pane').forEach((s) => { s.hidden = s.dataset.s !== sub; });
-    document.querySelectorAll('#subtabs a').forEach((a) => { const on = a.dataset.s === sub; a.classList.toggle('on', on); if (on) { a.setAttribute('aria-current', 'page'); a.scrollIntoView({ block: 'nearest', inline: 'center' }); } else a.removeAttribute('aria-current'); });
-    if (target) target.scrollIntoView(); else if (changed) scrollTo(0, 0); else if (subChanged) $('v-thi-truong').scrollIntoView();
+    Object.keys(SUBN).forEach((w) => { document.querySelectorAll('#v-' + w + ' > .pane').forEach((s) => { s.hidden = s.dataset.s !== subOf[w]; }); });
+    document.querySelectorAll('nav.subtabs[data-v] a').forEach((a) => { const on = a.dataset.s === subOf[a.parentNode.dataset.v]; a.classList.toggle('on', on); if (on) { a.setAttribute('aria-current', 'page'); a.scrollIntoView({ block: 'nearest', inline: 'center' }); } else a.removeAttribute('aria-current'); });
+    if (target) target.scrollIntoView(); else if (changed) scrollTo(0, 0); else if (subChanged) $('v-' + v).scrollIntoView();
     if (changed || subChanged) { BT.emit('view'); BT.emit('resize'); }
     if (LAZY[v]) BT.need(v).then(() => BT.emit('view')).catch(() => toast('Không tải được trang này, hãy thử tải lại.'));
   }
   addEventListener('hashchange', route);
+  const topH = () => { const t = document.querySelector('.topbar'); if (t) document.documentElement.style.setProperty('--top-h', Math.round(t.getBoundingClientRect().height) + 'px'); };
+  topH(); addEventListener('resize', topH); addEventListener('load', topH); BT.on('view', topH); if (window.ResizeObserver) { const t = document.querySelector('.topbar'); if (t) new ResizeObserver(topH).observe(t); }
 
   // ---------- tải dữ liệu ----------
   const getJson = async (u) => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); };
@@ -453,7 +460,7 @@
   });
   // nhảy tới một mục đang thu gọn (từ ô tìm nhanh) thì mở ra
   addEventListener('hashchange', () => { const t = document.getElementById(location.hash.slice(1).split('?')[0]); const bl = t && t.closest('.block.folded'); if (bl) setFold(bl, false); });
-  BT.unfold = (el) => { const bl = el && el.closest('.block.folded'); if (bl) setFold(bl, false); };
+  BT.unfold = (el) => { const pn = el && el.closest('.view > .pane'); if (pn && pn.hidden) { const v = pn.parentNode.dataset.v; location.hash = v + '/' + pn.dataset.s; } const bl = el && el.closest('.block.folded'); if (bl) setFold(bl, false); };
 
   hello(); route(); loadAll();
   const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
