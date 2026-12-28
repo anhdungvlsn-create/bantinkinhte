@@ -985,3 +985,19 @@ select.sel { width: auto; padding: 6px 10px; border-radius: 8px; background: var
 .gt-h .linkish { font-size: 1.05rem; }
 .gt-h b { margin-left: auto; }
 .gt-gan li { display: block; }
+
+/* ---------- việt nam 2027 ---------- */
+#vi-mo h3 { margin: 22px 0 10px; }
+.vm-tt .tt-list li { display: block; padding: 4px 0; }
+.vm-tt .tt-list li > span { display: block; font-size: .85rem; }
+.vm-tt .tt-list b { font-weight: 500; }
+.vm-dg { margin: 16px 0 8px; }
+.vm-ng { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+.vm-card { padding: 14px 16px; }
+.vm-card h4 { margin: 0 0 6px; }
+.vm-mas { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 8px 0 4px; }
+.vm-ma.gt-ok::after { content: " ✓"; color: var(--up); }
+.vm-det { border-top: 1px solid var(--line); padding: 8px 0; }
+.vm-det summary { cursor: pointer; font-weight: 600; }
+.vm-li li { display: block; padding: 8px 0; }
+.vm-li li > div { margin-top: 2px; }

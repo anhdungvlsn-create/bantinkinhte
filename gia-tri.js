@@ -57,21 +57,23 @@
       }
     };
     await Promise.all([work(), work(), work()]);
-    running = false;
+    running = false; rows.sort((a, b) => (a.k < b.k ? -1 : 1));
     const tot = rows.filter((r) => r.tot).length;
     prog.textContent = 'Đã xét ' + rows.length + ' mã có đủ 5 năm số liệu (giao dịch từ 1 tỷ đồng/phiên): ' + tot + ' mã đạt cả 3 tiêu chí chất lượng.' + (loi.length ? ' Chưa tải được ' + loi.length + ' mã.' : '');
-    render();
+    render(); BT.emit('gt');
   }
 
-  const NG27 = () => (BT.vimo && BT.vimo.nganhTot) || {};
+  const MA27 = () => (BT.vimo && BT.vimo.ma) || {};
+  const tot27 = (k) => (MA27()[k] || []).filter((e) => e.dg !== 'rui_ro');
   function render() {
     const host = $('gt-list'); if (!host || !rows) return;
-    const tot = rows.filter((r) => r.tot), hot = NG27();
+    const tot = rows.filter((r) => r.tot);
+    BT.gtTot = {}; tot.forEach((r) => { BT.gtTot[r.k] = 1; });
     const F = [['re', 'Tốt và rẻ hơn lịch sử'], ['tot', 'Tất cả mã đạt chất lượng'], ['nh', 'Ngân hàng'], ['khac', 'Doanh nghiệp khác']];
-    if (Object.keys(hot).length) F.push(['n27', 'Thuộc ngành được kỳ vọng 2027']);
-    const cnt = { re: tot.filter((r) => r.re).length, tot: tot.length, nh: tot.filter((r) => r.bank).length, khac: tot.filter((r) => !r.bank).length, n27: tot.filter((r) => hot[r.ng]).length };
+    if (BT.vimo) F.push(['n27', 'Được công ty chứng khoán nêu tên cho 2027']);
+    const cnt = { re: tot.filter((r) => r.re).length, tot: tot.length, nh: tot.filter((r) => r.bank).length, khac: tot.filter((r) => !r.bank).length, n27: tot.filter((r) => tot27(r.k).length).length };
     $('gt-f').replaceChildren(...F.map(([v, t]) => { const b = mk('button', 'chip' + (st.f === v ? ' on' : ''), t + ' (' + cnt[v] + ')'); b.type = 'button'; b.onclick = () => { st.f = v; st.show = 30; store.set('gt.f', v); render(); }; return b; }));
-    const L = tot.filter((r) => (st.f === 're' ? r.re : st.f === 'nh' ? r.bank : st.f === 'khac' ? !r.bank : st.f === 'n27' ? hot[r.ng] : true))
+    const L = tot.filter((r) => (st.f === 're' ? r.re : st.f === 'nh' ? r.bank : st.f === 'khac' ? !r.bank : st.f === 'n27' ? tot27(r.k).length : true))
       .sort((a, b) => (a.giam === null) - (b.giam === null) || a.giam - b.giam);
     host.replaceChildren(...L.slice(0, st.show).map((r) => {
       const c = mk('article', 'card gt-card');
@@ -89,7 +91,7 @@
         li(r.bank ? 'P/B hôm nay / TB 5 năm' : 'P/E hôm nay / TB 5 năm', n1(r.now) + ' / ' + n1(r.hist)),
         li('Vốn hóa', ty(r.cap)));
       if (r.dy > 0) ul.appendChild(li('Cổ tức tiền mặt', pc0(r.dy) + '/năm'));
-      if (hot[r.ng]) ul.appendChild(li('Ngành năm 2027', hot[r.ng], 'up'));
+      tot27(r.k).forEach((e) => ul.appendChild(li('Năm 2027', e.n + (e.dg === 'trung_tinh' ? ', trung tính' : '') + ' (' + e.ai.join(', ') + ')', e.dg === 'tich_cuc' ? 'up' : '')));
       c.appendChild(ul); return c;
     }));
     if (!L.length) host.replaceChildren(mk('div', 'empty', 'Không có mã nào trong nhóm này.'));
