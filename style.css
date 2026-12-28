@@ -974,3 +974,14 @@ select.sel { width: auto; padding: 6px 10px; border-radius: 8px; background: var
 .th3-full-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 4px 0 12px; }
 .ng-them { display: inline-flex; align-items: center; gap: 6px; font-size: .86rem; color: var(--muted); cursor: pointer; }
 #nen-gia:not(.them) .ng-them-only { display: none; }
+
+/* ---------- doanh nghiệp tốt, giá rẻ ---------- */
+#gia-tri h3 { margin: 22px 0 10px; }
+.gt-rule { margin-bottom: 14px; }
+.gt-rule .tt-intro { margin: 0; }
+.gt-list { margin-top: 10px; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
+.gt-card { padding: 14px 16px; }
+.gt-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 8px; }
+.gt-h .linkish { font-size: 1.05rem; }
+.gt-h b { margin-left: auto; }
+.gt-gan li { display: block; }

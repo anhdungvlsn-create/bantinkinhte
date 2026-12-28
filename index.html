@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="style.css?v=30">
+<link rel="stylesheet" href="style.css?v=31">
 <script>try { const t = localStorage.getItem('bt.nen'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
@@ -305,6 +305,34 @@
 
 <!-- ============ CHIẾN LƯỢC ============ -->
 <section class="view" id="v-chien-luoc" data-v="chien-luoc" hidden>
+  <div class="block" id="gia-tri">
+    <div class="block-head"><h2>Doanh nghiệp tốt, giá rẻ hơn lịch sử (kiểu Buffett)</h2></div>
+    <ul class="tt-list tt-intro">
+      <li>Warren Buffett: mua doanh nghiệp tốt với giá hợp lý, giữ lâu dài.</li>
+      <li>Web đo 4 điều bằng số liệu báo cáo tài chính 5 năm, luật cố định cho mọi mã.</li>
+    </ul>
+    <div class="tt-grid gt-rule">
+      <div class="card"><h4>1. Sinh lời cao, đều</h4><ul class="tt-list tt-intro"><li>ROE từ 15% ở ít nhất 4 trong 5 năm và hiện tại.</li><li>ROE: lãi trên mỗi 100 đồng vốn chủ.</li></ul></div>
+      <div class="card"><h4>2. Lợi nhuận lớn dần</h4><ul class="tt-list tt-intro"><li>Lãi 4 quý gần nhất cao hơn 5 năm trước.</li><li>Không năm nào lỗ.</li></ul></div>
+      <div class="card"><h4>3. Ít nợ</h4><ul class="tt-list tt-intro"><li>Nợ vay không quá vốn chủ.</li><li>Ngân hàng: nợ xấu không quá 2%.</li></ul></div>
+      <div class="card"><h4>4. Giá chưa phản ánh</h4><ul class="tt-list tt-intro"><li>P/E hôm nay thấp hơn mức trung bình 5 năm của chính mã đó.</li><li>Ngân hàng dùng P/B.</li></ul></div>
+    </div>
+    <div class="th3-full-bar"><button type="button" class="btn ghost" id="gt-run">Lọc lại</button><span class="muted small" id="gt-prog">Đang chờ danh sách cổ phiếu…</span></div>
+    <div class="chips small" id="gt-f"></div>
+    <div class="tt-grid gt-list" id="gt-list"><span class="sk sk-line"></span></div>
+    <button type="button" class="btn ghost more" id="gt-more" hidden></button>
+    <h3>Gần đạt: hụt một tiêu chí nhưng đang rẻ</h3>
+    <ul class="tt-list gt-gan" id="gt-gan"></ul>
+    <h3>Số liệu không nói hết</h3>
+    <ul class="tt-list tt-intro">
+      <li>Buffett còn xét lợi thế cạnh tranh, ban lãnh đạo, ngành dễ hiểu: phần này phải tự đọc thêm.</li>
+      <li>Rẻ hơn lịch sử có thể vì lý do thật: lãi suất tăng, ngành đi xuống, lợi nhuận sắp giảm.</li>
+      <li>Khi cả thị trường giảm, nhiều mã cùng "rẻ": nên so thêm với các mã cùng ngành.</li>
+      <li>Số liệu là quá khứ (đến quý gần nhất đã công bố), từ Vietcap; giá hôm nay từ SSI.</li>
+      <li>Bấm mã để xem biểu đồ giá ở mục Nền giá bên dưới.</li>
+      <li>Thông tin tham khảo, không phải khuyến nghị đầu tư.</li>
+    </ul>
+  </div>
   <div class="block" id="nhan">
     <div class="block-head row"><h2>Tín hiệu mua theo luật</h2><label class="nh-hold">Giữ sau tín hiệu <select class="sel" id="nh-hold"><option value="30">30 ngày</option><option value="91" selected>3 tháng</option><option value="182">6 tháng</option></select></label></div>
     <p class="mh-lead">Mỗi tài sản được gắn một nhãn theo một luật cố định, giống nhau cho mọi tài sản và mọi người xem. Dưới mỗi nhãn là thành tích của chính luật đó trên <span id="nh-count">44</span> tài sản (14 chỉ số, hàng hóa, tiền số và 30 cổ phiếu VN30) trong 6 năm, để bạn biết nên tin nó đến đâu. Đổi thời gian giữ ở góc phải.</p>
@@ -627,6 +655,6 @@
 <script src="world.js?v=12"></script>
 <script src="vietnam.js?v=7"></script>
 <script src="tienich.js?v=12"></script>
-<script src="app.js?v=31"></script>
+<script src="app.js?v=32"></script>
 </body>
 </html>
